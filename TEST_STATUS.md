@@ -1,8 +1,7 @@
-# Verification record
+# v0.26 verification
 
-- All eleven model baselines matched the archived Python benchmark: capital, asset-class allocations, identified equity dollars/count, top-ten concentration, sector and country amounts, bond type/country amounts, duration, reported derivative overlay percentages and historical covariance subset.
-- Engine tests: capital scaling, GTO SEC notional scaling, cash-only case, zeroing a holding, rejection of unknown tickers, invalid amounts and zero capital.
-- UI logic tests (DOM stub, not a browser): selection of all models, zero-equity/equity-only display, custom allocation changes, reset, resize, invalid input handling, mobile editor toggle.
-- Static checks: referenced element IDs and assets exist, no financial-service fetch/XHR/WebSocket/EventSource/sendBeacon or public Worker URL in browser scripts, CSP `connect-src 'none'`.
-- Browser smoke test script included; local Chromium executable absent, so the full visual/functional browser test could not run. Test the published GitHub Pages URL on desktop and mobile before marking publication verified.
-- Initial GitHub write attempts were denied. After the owner granted repository access, branch creation succeeded; this source is prepared for GitHub Pages. Deployment and browser validation are separate checks. No public SEC endpoint or prior live website modified during this step.
+- All 11 baseline portfolios match the archived Python benchmark; regression tests passed.
+- Engine tests passed for mixed direct-stock/ETF exposure, direct country, unavailable direct-stock sector and covariance, scaling, invalid inputs and frozen GTO notional.
+- UI DOM tests passed: model selection, editing, reset, rescale, create custom portfolio, add ETF and stock, apply, restore custom after switching and reset.
+- CSP enforces connect-src 'none'. Source scripts contain no financial network request methods. SEC filing/connector hyperlinks were removed from the dashboard; references remain archival.
+- Browser smoke test updated for custom build, actual export contents, mobile layout, SEC-link absence and external request monitoring. Local Chromium launcher exists but its executable is missing, so automated browser testing could not launch in this environment. Hosted validation is separate.

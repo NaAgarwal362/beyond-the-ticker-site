@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore 11 published Invesco portfolio models, customize allocations, and uncover underlying exposures with an offline research dashboard.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Beyond the Ticker | Invesco portfolio research</title>
+  <title>Beyond the Ticker | Portfolio explorer</title>
   <link rel="stylesheet" href="assets/style.css">
   <script defer src="assets/meta.js"></script>
   <script defer src="assets/funds-1.js"></script>
   <script defer src="assets/funds-2.js"></script>
   <script defer src="assets/funds-3.js"></script>
+  <script defer src="assets/stocks.js"></script>
   <script defer src="assets/engine.js"></script>
   <script defer src="assets/app.js"></script>
 </head>
@@ -19,16 +20,17 @@
   <div class="header-inner">
     <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Beyond the Ticker<small>FINANCIAL RESEARCH</small></span></a>
     <nav aria-label="Main navigation"><a href="#models">Model portfolios</a><a href="#analysis">Analysis</a><a href="#methodology">Methodology</a></nav>
-    <a class="repo-link" href="https://github.com/NaAgarwal362/beyond-the-ticker-sec" rel="noopener noreferrer" target="_blank">Custom SEC MCP <span aria-hidden="true">↗</span></a>
+    <span class="repo-link"><span class="status-dot"></span> Frozen research data</span>
   </div>
 </header>
 <main id="top">
   <section class="hero">
-    <div><p class="eyebrow"><span class="dot"></span> RESEARCH CASE STUDY</p><h1>What do you<br class="hero-break"> truly own?</h1><p>Explore the holdings behind Invesco’s published model portfolios. Change the allocations to see how underlying company, sector, geographic and bond exposures shift.</p></div>
-    <div class="hero-facts"><div><span>MODEL ALLOCATIONS</span><strong>11 portfolios</strong><small>Published September 30, 2026</small></div><div><span>DATASET</span><strong>18 ETFs</strong><small>Archived holdings · no live calls</small></div></div>
+    <div><p class="eyebrow"><span class="dot"></span> RESEARCH CASE STUDY</p><h1>What do you<br class="hero-break"> truly own?</h1><p>Look past fund names. Customize a published Invesco model or build your own portfolio to uncover underlying equity, sector, country and bond exposures.</p></div>
+    <div class="hero-facts"><div><span>MODEL ALLOCATIONS</span><strong>11 portfolios</strong><small>Published September 30, 2026</small></div><div><span>DATASET</span><strong>49 assets</strong><small>18 ETFs · 30 stocks · cash</small></div></div>
   </section>
   <section id="models" aria-labelledby="models-title" class="models-panel">
-    <div class="section-heading"><div><h2 id="models-title">Choose a model</h2><p>Published model labels; bars show actual reported capital allocations.</p></div><a class="text-link" href="https://www.invesco.com/us-rest/contentdetail?contentId=96e14a6af1302610VgnVCM1000006e36b50aRCRD" target="_blank" rel="noopener noreferrer">Original allocation matrix ↗</a></div>
+    <div class="section-heading"><div><h2 id="models-title">Start with a portfolio</h2><p>Choose an archived Invesco model or create your own mix.</p></div><a class="text-link" href="https://www.invesco.com/us-rest/contentdetail?contentId=96e14a6af1302610VgnVCM1000006e36b50aRCRD" target="_blank" rel="noopener noreferrer">Original allocation matrix ↗</a></div>
+    <div class="custom-banner"><div><strong>Build a custom portfolio</strong><p>Start with cash, then add your own holdings and allocations.</p></div><button type="button" id="custom" class="outline" aria-pressed="false">Create portfolio <span aria-hidden="true">→</span></button></div>
     <div id="model-options" class="model-grid" role="group" aria-label="Select Invesco model"></div>
     <div class="model-legend"><span><i class="swatch usa"></i>US equity</span><span><i class="swatch intl"></i>International equity</span><span><i class="swatch fixed"></i>Fixed income</span><span><i class="swatch alt"></i>Alternatives</span><span><i class="swatch cash"></i>Cash</span></div>
   </section>
@@ -38,12 +40,13 @@
       <div class="section-heading"><div><h2 id="editor-title">Edit portfolio</h2><p>Hypothetical USD amounts.</p></div><div class="editor-actions"><button class="text-button" id="reset" type="button">Reset</button><button type="button" class="outline mobile-editor-toggle" id="editor-toggle" aria-controls="editor-content" aria-expanded="false">Edit amounts</button></div></div>
       <div id="mobile-total" class="mobile-total"></div><div id="editor-content">
       <form id="capital-form" class="capital-form"><label for="capital">Set portfolio total</label><div class="input-join"><span>$</span><input id="capital" name="capital" type="number" min="0.01" max="1000000000" step="0.01" value="100000"><button type="submit">Resize</button></div><p class="small">Resizes the current mix proportionally.</p></form>
-      <div class="editor-heading"><span>Fund / asset class</span><span>Amount ($)</span></div><div id="editor-rows"></div>
+      <div class="editor-heading"><span>Active positions</span><span>Amount ($)</span></div><div id="editor-rows"></div>
+      <div class="add-position"><label for="new-asset">Add a position</label><div class="add-line"><select id="new-asset" aria-label="Choose a stock, ETF, or cash"></select><button id="add-asset" type="button" class="outline">Add</button></div></div>
       <div class="editor-summary"><span>Total capital</span><strong id="editor-total">$100,000</strong></div>
-      <p class="small">Set any fund to zero to remove it. Add funds from the archived set; changing one amount changes total capital.</p>
+      <p class="small">Set an amount to zero and update to remove it. Amounts are hypothetical; changing one amount changes total capital.</p>
       <div id="form-error" role="alert" hidden></div>
       <button id="apply" type="button" class="primary">Update analysis</button>
-      <p class="privacy-note">All changes stay in this browser. Only the 18 archived ETF snapshots and cash are supported.</p>
+      <p class="privacy-note">All changes stay in this browser. Only the 18 archived ETF snapshots, 30 archived stock identities and cash are supported. No live price or holdings request.</p>
       </div>
     </aside>
     <div class="results" aria-live="polite">
@@ -51,7 +54,7 @@
       <div id="pending" class="notice" hidden>Allocation changes have not been applied. Update analysis to recalculate.</div>
       <div class="metrics" id="metrics"></div>
       <section class="panel allocation-panel" aria-labelledby="allocation-title"><div class="section-heading"><div><h3 id="allocation-title">Capital allocation</h3><p>How the portfolio is funded</p></div><span class="micro">100% of capital</span></div><div id="allocation"></div><div id="comparison" class="comparison" hidden></div></section>
-      <section class="panel" aria-labelledby="companies-title"><div class="section-heading"><div><h3 id="companies-title">Largest underlying stocks</h3><p>Aggregated from returned ETF holdings</p></div></div><div id="companies"></div></section>
+      <section class="panel" aria-labelledby="companies-title"><div class="section-heading"><div><h3 id="companies-title">Largest underlying stocks</h3><p>Direct stocks + returned ETF holdings</p></div></div><div id="companies"></div></section>
       <div class="grid-two">
         <section class="panel" aria-labelledby="sector-title"><div class="section-heading"><div><h3 id="sector-title">Equity sectors</h3><p>Share of total capital</p></div></div><div id="sectors"></div></section>
         <section class="panel" aria-labelledby="country-title"><div class="section-heading"><div><h3 id="country-title">Equity country exposure</h3><p>Share of total capital</p></div></div><div id="countries"></div></section>
@@ -61,11 +64,11 @@
         <section class="panel" aria-labelledby="risk-title"><div class="section-heading"><div><h3 id="risk-title">Historical risk</h3><p>Measured covariance subset only</p></div></div><div id="risk"></div></section>
       </div>
       <section class="panel" aria-labelledby="overlap-title"><div class="section-heading"><div><h3 id="overlap-title">ETF overlap</h3><p>Largest archived pairwise equity overlaps</p></div></div><div id="overlap"></div></section>
-      <section class="panel sec-panel" aria-labelledby="sec-title"><div class="section-heading"><div><p class="eyebrow minor">CUSTOM SEC MCP · ARCHIVED EVIDENCE</p><h3 id="sec-title">Behind the filings</h3><p>Selected regulatory checks, separate from the ETF aggregation.</p></div><a class="text-link" href="https://github.com/NaAgarwal362/beyond-the-ticker-sec" target="_blank" rel="noopener noreferrer">Source code ↗</a></div><div id="sec-evidence"></div><div id="derivatives"></div></section>
+      <section class="panel sec-panel" aria-labelledby="sec-title"><div class="section-heading"><div><p class="eyebrow minor">CUSTOM SEC MCP · ARCHIVED EVIDENCE</p><h3 id="sec-title">Behind the filings</h3><p>Selected regulatory checks, separate from the ETF aggregation.</p></div><span class="micro">Frozen evidence</span></div><div id="sec-evidence"></div><div id="derivatives"></div></section>
       <details class="panel coverage-panel" id="coverage-details"><summary>Coverage and source dates <span>View all fund snapshots</span></summary><div id="coverage"></div></details>
     </div>
   </div>
-  <section class="methodology" id="methodology"><div><p class="eyebrow">REPRODUCIBLE RESEARCH</p><h2>How this analysis works</h2><p>We multiply each fund’s hypothetical allocation by its disclosed holding weights, consolidate known equivalent stock identifiers, and add the resulting dollar exposures. Sector and country classification comes from published fund-level data. Bond holdings and derivatives are reported separately.</p><p>All calculations use frozen snapshots, not live prices or market forecasts. The custom SEC MCP was used to retrieve the GTO N-PORT filing and an archived Apple financial statement example. The broader holdings, overlap and covariance calculations use TickerInside.</p><a class="text-link" href="https://github.com/NaAgarwal362/beyond-the-ticker-sec" target="_blank" rel="noopener noreferrer">View the custom MCP on GitHub ↗</a></div><div><h3>Data provenance and limitations</h3><ul><li><a href="https://www.invesco.com/us-rest/contentdetail?contentId=96e14a6af1302610VgnVCM1000006e36b50aRCRD" target="_blank" rel="noopener noreferrer">Invesco published model allocations</a>: September 30, 2026. Model amounts are hypothetical; not actual investor holdings.</li><li><a href="https://tickerinside.com/" target="_blank" rel="noopener noreferrer">TickerInside</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>) mixed-date holdings snapshots, July–December 2026; limited rows and coverage. Figures have been transformed into portfolio-weighted estimates.</li><li>Identifiers are not necessarily distinct businesses; nested and missing positions are not guessed. Equity country is issuer attribution, not revenue geography.</li><li>Notional is not market value or effective leverage. No live queries, recommendations, orders, or investment forecasts.</li></ul></div></section>
+  <section class="methodology" id="methodology"><div><p class="eyebrow">REPRODUCIBLE RESEARCH</p><h2>How this analysis works</h2><p>We multiply each fund’s hypothetical allocation by its disclosed holding weights, consolidate known equivalent stock identifiers, and add the resulting dollar exposures. Sector and country classification comes from published fund-level data. Bond holdings and derivatives are reported separately.</p><p>All calculations use frozen snapshots, not live prices or market forecasts. The custom SEC MCP was used to retrieve the GTO N-PORT filing and an archived Apple financial statement example. The broader holdings, overlap and covariance calculations use TickerInside.</p><p>Direct stock amounts are counted as named equity. Their country is taken from the archived synthetic portfolio; direct stock sectors are not assigned without a verified classification.</p></div><div><h3>Data provenance and limitations</h3><ul><li><a href="https://www.invesco.com/us-rest/contentdetail?contentId=96e14a6af1302610VgnVCM1000006e36b50aRCRD" target="_blank" rel="noopener noreferrer">Invesco published model allocations</a>: September 30, 2026. Model amounts are hypothetical; not actual investor holdings.</li><li><a href="https://tickerinside.com/" target="_blank" rel="noopener noreferrer">TickerInside</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>) mixed-date holdings snapshots, July–December 2026; limited rows and coverage. Figures have been transformed into portfolio-weighted estimates.</li><li>Identifiers are not necessarily distinct businesses; nested and missing positions are not guessed. Equity country is issuer attribution, not revenue geography.</li><li>Notional is not market value or effective leverage. No live queries, recommendations, orders, or investment forecasts. SEC references are archival identifiers only.</li></ul></div></section>
 </main>
 <footer><span>Beyond the Ticker · Navin Agarwal</span><span>Independent educational research · Archived snapshots</span></footer>
 </body>

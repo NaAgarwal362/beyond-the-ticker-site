@@ -1,6 +1,6 @@
 /* DOM stub for checking event wiring and report rendering when a browser is unavailable. */
 const assert=require('node:assert/strict'),fs=require('node:fs');
-require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/engine.js');
+require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/engine.js');
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 class Element {
  constructor(id){this.id=id;this.listeners={};this.attrs={};this.hidden=false;this.dataset={};this.classList={toggle(){}};this.validity={};}
@@ -8,6 +8,9 @@ class Element {
  get innerHTML(){return this.html||'';}
  set textContent(v){this.text=v;}
  get textContent(){return this.text||'';}
+ insertAdjacentHTML(_,v){let m=v.match(/data-ticker="([^"]+)"[^>]*value="([^"]+)"/);const x=new Element('input');x.dataset.ticker=m[1];x.value=m[2];this.children.push(x);elements['amount-'+m[1]]=x;}
+ focus(){}
+ select(){}
  querySelectorAll(){return this.children||[];}
  addEventListener(name,fn){this.listeners[name]=fn;}
  setAttribute(k,v){this.attrs[k]=v;}
@@ -34,3 +37,15 @@ let cash=$('editor-rows').children.find(x=>x.dataset.ticker==='CASH');cash.value
 $('reset').listeners.click();assert.equal($('form-error').hidden,true);
 $('editor-toggle').attrs['aria-expanded']='false';$('editor-toggle').listeners.click();assert.equal($('editor-toggle').attrs['aria-expanded'],'true');
 console.log('PASS: UI rendering and event wiring (DOM stub): eleven selectable models, zero-equity/equity-only, allocation edits, custom comparison, reset, resize, invalid input, mobile editor toggle.');
+
+$('custom').listeners.click();assert.equal($('result-title').textContent,'Custom portfolio');
+const c=$('editor-rows').children.find(x=>x.dataset.ticker==='CASH');c.value='1000';
+$('new-asset').value='AAPL';$('add-asset').listeners.click();
+$('editor-rows').children.find(x=>x.dataset.ticker==='AAPL').value='4000';
+$('new-asset').value='SPYM';$('add-asset').listeners.click();
+$('editor-rows').children.find(x=>x.dataset.ticker==='SPYM').value='5000';
+$('apply').listeners.click();assert.match($('metrics').innerHTML,/\$10,000/);assert.match($('companies').innerHTML,/AAPL/);assert.equal($('comparison').hidden,true);
+select(6);$('custom').listeners.click();assert.match($('metrics').innerHTML,/\$10,000/);
+$('reset').listeners.click();assert.match($('metrics').innerHTML,/\$100,000/);
+assert.doesNotMatch($('sec-evidence').innerHTML,/href=/);
+console.log('PASS: custom portfolio, add ETF and stock, apply, switch and restore custom allocation, reset.');

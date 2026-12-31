@@ -3,6 +3,8 @@
   'use strict';
   const meta = root.BTT_META, funds = Object.assign({}, root.BTT_FUNDS_1, root.BTT_FUNDS_2, root.BTT_FUNDS_3);
   const classes = Object.fromEntries(meta.matrix.rows.map(r => [r[0], r[1]]));
+  const stocks = root.BTT_STOCKS || {};
+  for(const [t,d] of Object.entries(stocks))classes[t]=d.country==='US'?'US Equity':'International Equity';
   const tickers = Object.keys(classes);
   const groups = ['US Equity','International Equity','Fixed Income','Alternative','Cash'];
   const canon = t => ({GOOG:'GOOGL','BRK-B':'BRK.B','BRK/B':'BRK.B','BRK.A':'BRK.B'}[t] || t);
@@ -39,6 +41,7 @@
     for(const t of active){
       const a=amounts[t];add(allocation,classes[t],a);
       if(t==='CASH')continue;
+      if(stocks[t]){const d=stocks[t];add(named,canon(t),a);add(country,d.country,a);coverage.push({ticker:t,date:d.date,rows:1,reported:1,source:d.sourceUrl,sourceType:d.source,category:'direct_stock',allocation:a,named:a});continue;}
       const d=funds[t];if(!d)throw Error('No archived snapshot for '+t);
       if(d.date)dates.push(d.date);
       const cv={ticker:t,...d,allocation:a,named:0};
@@ -68,6 +71,6 @@
     const g=meta.sec.gto, gtoAmount=amounts.GTO||0, gto=gtoAmount>0?{...g,allocation:gtoAmount,scaledNotional:gtoAmount*g.gross_disclosed_usd_futures_notional/g.net_assets_usd}:null;
     return {total,active,allocation,equity,ranked,namedTotal:sum(named),top10:ranked.slice(0,10).reduce((s,x)=>s+x[1],0),sector,country,bonds,bondCountry,coverage,dates:dates.sort(),nested,gross,derivatives,risk,overlap,duration:durationCapital?durationValue/durationCapital:null,durationCapital,gto,appleExposure:named.AAPL||0};
   }
-  root.BTT={meta,funds,classes,tickers,groups,model,compute,sorted,validate,sum};
+  root.BTT={meta,funds,stocks,classes,tickers,groups,model,compute,sorted,validate,sum};
   if(typeof module!=='undefined')module.exports=root.BTT;
 })(globalThis);
