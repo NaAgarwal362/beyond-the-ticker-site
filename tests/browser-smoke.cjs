@@ -18,6 +18,22 @@ await page.locator('#issuer-search').fill('AAPL');assert.match(await page.locato
 await page.locator('#save-reference').click();assert.ok(await page.locator('#custom-comparison').isVisible());
 await page.locator('#clear-reference').click();
 await page.locator('.csv-import summary').click();page.once('dialog',d=>d.accept());await page.locator('#csv-file').setInputFiles({name:'portfolio.csv',mimeType:'text/csv',buffer:Buffer.from('ticker,amount\nVTI,7000\nAAPL,3000')});assert.match(await page.locator('#metrics').innerText(),/\$10,000/);
+await page.waitForFunction(()=>document.querySelector('#amount-VTI')?.value==='7000.00');
 await page.screenshot({path:'/tmp/btt-custom.png',fullPage:false});
-await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/tmp/btt-mobile.png',fullPage:false});await page.locator('#editor-toggle').click();assert.equal(await page.locator('#new-asset').isVisible(),true);await page.locator('#editor-toggle').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile overflow');assert.equal(errors.length,0,errors.join('\n'));assert.equal(external.length,0,external.join('\n'));console.log('PASS browser smoke: model selection, zero equity, equity-only, editable amounts, reset, resize, invalid input, export, desktop/mobile layout, no external network requests, no JavaScript errors.');
+// Full-catalog stress workflow in a fresh, isolated local browser context.
+const tickers=await page.evaluate(()=>[...globalThis.BTT.tickers]);
+assert.equal(tickers.length,1701);const csv='ticker,amount\n'+tickers.map(t=>t+',1').join('\n');
+page.once('dialog',d=>d.accept());await page.locator('#csv-file').setInputFiles({name:'maximum.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+await page.waitForFunction(()=>document.querySelectorAll('#editor-rows input').length===1701,{timeout:30000});
+assert.match(await page.locator('#metrics').innerText(),/\$1,701/);
+await page.locator('#edit-filter').fill('IVV');assert.match(await page.locator('#edit-matches').innerText(),/1 of 1,701 positions/);
+await page.locator('#amount-IVV').fill('1.01');await page.locator('#apply').click();assert.match(await page.locator('#metrics').innerText(),/\$1,701\.01/);
+assert.equal(await page.locator('#editor-rows input').count(),1701);
+await page.locator('#save-reference').click();assert.match(await page.locator('#custom-comparison').innerText(),/Sector coverage/);
+const largeExport=page.waitForEvent('download');await page.locator('#export').click();const largeFile=await largeExport;
+const largeResult=JSON.parse(require('fs').readFileSync(await largeFile.path(),'utf8'));assert.equal(largeResult.applicationVersion,'0.29');assert.equal(largeResult.active.length,1701);assert.equal(largeResult.overlap.length,11175);assert.equal(largeResult.total,1701.01);
+await page.locator('#capital').fill('1000000000');await page.getByRole('button',{name:'Resize'}).click();assert.match(await page.locator('#metrics').innerText(),/\$1,000,000,000/);
+await page.locator('#coverage-details summary').click();assert.equal(await page.locator('#coverage tbody tr').count(),1700);
+
+await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:'/tmp/btt-mobile.png',fullPage:false});await page.locator('#editor-toggle').click();assert.equal(await page.locator('#new-asset').isVisible(),true);assert.ok(await page.evaluate(()=>document.querySelector('#editor-rows').scrollHeight>document.querySelector('#editor-rows').clientHeight));await page.locator('#editor-toggle').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Mobile overflow');assert.equal(errors.length,0,errors.join('\n'));assert.equal(external.length,0,external.join('\n'));console.log('PASS browser smoke: model selection, zero equity, equity-only, editable amounts, reset, resize, invalid input, export, desktop/mobile layout, no external network requests, no JavaScript errors.');
 } finally {if(browser)await browser.close();server.kill();}})().catch(e=>{console.error(e);process.exit(1)});

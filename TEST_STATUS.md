@@ -1,8 +1,18 @@
-# v0.28 verification — December 31, 2026 Eastern
+# v0.29 stress test and reliability — December 31, 2026 Eastern
 
-- Official SEC Q3 2026 N-PORT and June 2026 series/class files downloaded and parsed offline with SHA-256 provenance. Screened 470 matched candidates from 3,959 eligible identity mappings before asset-profile screening; 445 passed direct exposure and NAV checks. Selected 158 unique new ETF series/class ticker matches: 82 US Equity, 30 International Equity, 12 Global Equity, 34 Fixed Income. 152,695 as-filed holdings rows and 139,093 equity identifier rows retained in the selected source subset. Report dates May 31–July 31, 2026 (Q3 filing package). No synthetic positions.
-- 200 ETFs, 1,500 existing stock identifiers, cash = 1,701. All 11 original Invesco baseline comparisons, all 1,701 individual holdings, 158 SEC snapshots' manifest checks and mixed-source issuer trace/overlap tests pass.
-- Independent raw TSV cross-check: IVV common equity Apple CUSIP 037833100 = 6.582279707468% of NAV; engine $658.227971 of $10,000. IEF long US Treasury debt = 98.21348028635602%; engine $9,821.348029 of $10,000. All positive qualifying selected holdings' reported weight vs USD value / NAV discrepancies within defined tolerance (0.05 pp or 2% of weight, greater of).
-- v0.27 synthetic 55-position actual browser export matches the new engine's original total, allocations, equity, top-10, covariance, nested/overlay outputs exactly. Existing original funds unchanged.
-- Search/filter, local CSV import, references, issuer trace and validation tested with DOM stub. Local full Playwright browser executable is unavailable; deployed-site browser checks recorded separately in user archive. 
-- 158 new ETF snapshots have no verified sector/duration/covariance attribution. Securities use unambiguous filed US ticker+CUSIP mapping or ISIN/CUSIP, so mixed-source overlap can understate exposure. 118 selected filings have derivative rows, 11 have unresolved fund equity rows, one has short rows; not measured. Gross positive equity or debt may exceed 100% NAV. No live API or SEC queries.
+**Dataset unchanged:** 200 ETFs, 1,500 selectable stock identifiers and cash; v0.28 source and holdings shards byte-identical. v0.29 application version, v0.28 data catalog. No runtime financial network requests; unchanged CSP connect-src none.
+
+## Test results
+- All 11 archived Invesco models and all 1,701 individual assets pass prior engine tests, including SEC source-manifest checks and cross-source attribution.
+- Full 1,701-position CSV import (22,013-byte varied-cent sample), 11,175 ETF pairs, 8,107 identified equity IDs; 220 deterministic randomized holdings portfolios, 220 exact proportional resizes, 88 model/capital boundary combinations ($0.01 to $1B), 93 independently calculated overlap pairs, all pass. Full-universe $1B computation and resizes also pass. Confirmed total capital and allocation conservation, exposure/traces, top-ten, finite risk and overlap.
+- Same integer-dollar 1,701-position full portfolio produces **exactly identical** result object vs v0.28, including complete overlap, issuer and risk data. Paired local timing: 1,590 ms v0.28, 517 ms v0.29 cold, 68 ms cached repeat. Timing varies by load and device; not a guaranteed browser latency. 
+- DOM stub: 1,701-position CSV, edit-position filter, penny updates, $1B resize, cancellation, storage failure, prior model/custom/reset/export wiring, search and reference comparison pass. Valid quoted headers/cells and CR/CRLF/LF accepted; malformed quotes, duplicates, unknown ticker, out-of-range/precision values and formula-like input rejected. Physical CSV line number preserved. 
+- Real browser automation script enhanced for large import, export, mobile bounds and network isolation; local Chromium runner still missing actual binary, so full automated browser test could not run. Published-browser verification separately in project archive. 
+
+## Fixes
+- Cache immutable canonical ETF weights and pairwise results; no cached user holdings. All pair results retained in analysis/export. Reference saving no longer recomputes; CSV import computes once; all zero positions removed on apply.
+- Integer-cent validation and BigInt proportional allocation preserve exact target cents even for large portfolios. Inherited keys cannot enter computation. 
+- Strict, properly paired CSV quotes, normal spreadsheet-exported headers, original line accounting, race guard and explicit replacement warning.
+- Search/filter active positions (all values still read); bounded scrolling for large holdings/coverage; exact capital and sub-dollar display; mobile legibility; block duplicate adding.
+- Pending export/reference confirmation; browser storage warning; explicitly distinguish classified technology change from sector coverage; trim exceptionally long on-screen risk exclusion list, full list retained in JSON.
+- Do not infer new sectors, durations or derivative notionals. No new source data, valuation assumptions or investment advice.

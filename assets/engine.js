@@ -17,7 +17,10 @@
   const tickers = Object.keys(classes);
   const groups = ['US Equity','International Equity','Global Equity','Unclassified Equity','Fixed Income','Alternative','Cash'];
   const tickerSet=new Set(tickers);
-  const canon = t => ({GOOG:'GOOGL','BRK-B':'BRK.B','BRK/B':'BRK.B','BRK.A':'BRK.B'}[t] || t);
+  const hasTicker=t=>tickerSet.has(t);
+  const releaseVersion='0.29';
+  const aliases=Object.assign(Object.create(null),{GOOG:'GOOGL','BRK-B':'BRK.B','BRK/B':'BRK.B','BRK.A':'BRK.B'});
+  const canon = t => aliases[t]||t;
   const add=(o,k,v)=>{o[k]=(o[k]||0)+v;};
   const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
   const sorted=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
@@ -34,17 +37,55 @@
     return Object.fromEntries(Object.entries(amounts).map(([t,v])=>[t,v/100]));
   }
   function validate(amounts){
-    if(!amounts||typeof amounts!=='object'||Array.isArray(amounts))throw Error('Enter a valid allocation.');
+    if(!amounts||typeof amounts!=='object'||Object.prototype.toString.call(amounts)!=='[object Object]')throw Error('Enter a valid allocation.');
     for(const [t,v] of Object.entries(amounts)){
       if(!tickerSet.has(t))throw Error('Unsupported holding: '+t);
-      if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1e9||Math.abs(v*100-Math.round(v*100))>1e-4)throw Error(t+': enter a nonnegative dollar amount with at most two decimals.');
+      if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1e9||v!==Math.round(v*100)/100)throw Error(t+': enter a nonnegative dollar amount with at most two decimals.');
     }
-    const total=Math.round(sum(amounts)*100)/100;
+    const total=Object.values(amounts).reduce((c,v)=>c+Math.round(v*100),0)/100;
     if(total<.01||total>1e9)throw Error('Portfolio total must be $0.01–$1 billion.');
     return total;
   }
+  function resize(amounts,capital){
+    const total=validate(amounts);
+    if(typeof capital!=='number'||!Number.isFinite(capital)||capital<.01||capital>1e9||capital!==Math.round(capital*100)/100)throw Error('Capital must be $0.01–$1 billion, up to two decimals.');
+    const sourceCents=BigInt(Math.round(total*100)),targetCents=BigInt(Math.round(capital*100));
+    const positions=tickers.filter(t=>Object.hasOwn(amounts,t)&&amounts[t]>0).map(t=>{
+      const product=BigInt(Math.round(amounts[t]*100))*targetCents;
+      return {ticker:t,cents:product/sourceCents,remainder:product%sourceCents};
+    });
+    let left=targetCents-positions.reduce((s,p)=>s+p.cents,0n);
+    for(const p of positions.slice().sort((a,b)=>a.remainder>b.remainder?-1:a.remainder<b.remainder?1:0)){
+      if(left===0n)break;p.cents++;left--;
+    }
+    if(left!==0n)throw Error('Could not round allocation.');
+    return Object.fromEntries(positions.map(p=>[p.ticker,Number(p.cents)/100]));
+  }
+  // Frozen holdings never change during a session. Cache canonical weight vectors and
+  // pair sums, not user allocations. Preserve the archived pair order and arithmetic.
+  const overlapWeights=new Map(),overlapCache=new Map();
+  function weightVector(t){
+    if(!overlapWeights.has(t)){
+      const weights=Object.create(null);
+      for(const [k,v] of funds[t].stocks)if(v>0)add(weights,canon(k),v);
+      overlapWeights.set(t,{weights,entries:Object.entries(weights)});
+    }
+    return overlapWeights.get(t);
+  }
+  function overlapWeight(a,b){
+    const key=a+'|'+b;
+    if(!overlapCache.has(key)){
+      const x=weightVector(a),y=weightVector(b);let value=0;
+      for(const [k,w] of x.entries)value+=Math.min(w,y.weights[k]||0);
+      overlapCache.set(key,value);
+    }
+    return overlapCache.get(key);
+  }
   function compute(amounts){
-    const total=validate(amounts),active=tickers.filter(t=>(amounts[t]||0)>0);
+    const total=validate(amounts);
+    // Only validated own enumerable properties may contribute, never inherited amounts.
+    amounts=Object.assign(Object.create(null),amounts);
+    const active=tickers.filter(t=>(amounts[t]||0)>0);
     const allocation=Object.fromEntries(groups.map(g=>[g,0]));
     const named=Object.create(null),sector={},country={},bonds={},bondCountry={},coverage=[],dates=[],nested=[],gross=[],derivatives=[],contributions=Object.create(null),nestedUsed=[],unmeasuredOverlays=[];
     let durationCapital=0,durationValue=0;
@@ -98,10 +139,9 @@
     const overlap=meta.overlap.pairs.filter(p=>p.pair.every(t=>active.includes(t))).map(p=>({...p,method:'Archived benchmark'}));
     const pairSet=new Set(overlap.map(p=>p.pair.slice().sort().join('|')));
     const eq=active.filter(t=>funds[t]?.category==='equity'&&!funds[t].nested&&!funds[t].children?.length);
-    const weights=Object.fromEntries(eq.map(t=>{const w=Object.create(null);for(const [k,v] of funds[t].stocks)if(v>0)add(w,canon(k),v);return [t,w]}));
     for(let i=0;i<eq.length;i++)for(let j=i+1;j<eq.length;j++){
       const a=eq[i],b=eq[j];if(pairSet.has([a,b].sort().join('|')))continue;
-      const by_weight=Object.entries(weights[a]).reduce((v,[k,w])=>v+Math.min(w,weights[b][k]||0),0);
+      const by_weight=overlapWeight(a,b);
       overlap.push({pair:[a,b],by_weight,method:'Returned-row lower bound',dates:[funds[a].date,funds[b].date]});
     }
     overlap.sort((a,b)=>b.by_weight-a.by_weight);
@@ -110,19 +150,23 @@
   }
   function parseCSV(text){
     if(typeof text!=='string'||text.length>250000)throw Error('CSV must be under 250 KB.');
-    const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    if(!lines.length||!/^ticker\s*,\s*amount(?:_usd)?$/i.test(lines.shift()))throw Error('CSV header must be ticker,amount');
+    const lines=text.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).map((x,i)=>({line:x.trim(),n:i+1})).filter(x=>x.line);
+    // Strict two-field CSV subset: accept properly quoted or plain cells, not half-quotes.
+    const fields=(line)=>line.match(/^\s*(?:"([^"]*)"|([^",]*))\s*,\s*(?:"([^"]*)"|([^",]*))\s*$/);
+    const values=m=>m?[String(m[1]??m[2]).trim(),String(m[3]??m[4]).trim()]:null;
+    const header=lines.length?values(fields(lines.shift().line)):null;
+    if(!header||header[0].toLowerCase()!=='ticker'||!/^amount(?:_usd)?$/i.test(header[1]))throw Error('CSV header must be ticker,amount');
     const out=Object.create(null);
-    for(const [i,line] of lines.entries()){
-      const m=line.match(/^"?([A-Za-z0-9.\-&*]+)"?\s*,\s*"?([0-9]+(?:\.\d{1,2})?)"?$/);
-      if(!m)throw Error('CSV line '+(i+2)+': enter ticker and nonnegative USD amount, up to two decimals.');
-      const raw=m[1].toUpperCase(),t=tickerSet.has(raw)?raw:canon(raw);
-      if(!tickerSet.has(t))throw Error('CSV line '+(i+2)+': unsupported holding '+raw);
-      if(Object.hasOwn(out,t))throw Error('CSV line '+(i+2)+': duplicate holding '+t);
-      out[t]=Number(m[2]);
+    for(const {line,n} of lines){
+      const cells=values(fields(line));
+      if(!cells||! /^[A-Za-z0-9.\-&*]+$/.test(cells[0])||! /^\d+(?:\.\d{1,2})?$/.test(cells[1]))throw Error('CSV line '+n+': enter ticker and nonnegative USD amount, up to two decimals.');
+      const raw=cells[0].toUpperCase(),t=tickerSet.has(raw)?raw:canon(raw);
+      if(!tickerSet.has(t))throw Error('CSV line '+n+': unsupported holding '+raw);
+      if(Object.hasOwn(out,t))throw Error('CSV line '+n+': duplicate holding '+t);
+      out[t]=Number(cells[1]);
     }
     validate(out);return out;
   }
-  root.BTT={meta,catalog,secLabels,funds,stocks,classes,tickers,groups,model,compute,sorted,validate,sum,canon,parseCSV};
+  root.BTT={releaseVersion,hasTicker,meta,catalog,secLabels,funds,stocks,classes,tickers,groups,model,resize,compute,sorted,validate,sum,canon,parseCSV};
   if(typeof module!=='undefined')module.exports=root.BTT;
 })(globalThis);

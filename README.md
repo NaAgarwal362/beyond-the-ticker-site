@@ -1,3 +1,11 @@
+# Beyond the Ticker v0.29 — stress-tested release
+
+200 ETFs / 1,500 stock identifiers / cash remain frozen in the v0.28 data catalog. Application version v0.29 adds strict CSV validation, exact integer-cent capital and proportional resizes, cache-accelerated overlap, searchable/scrollable large allocation editing, truthful coverage comparisons, and explicit browser-storage/pending-edit warnings. The original data and 11 Invesco benchmarks are unchanged.
+
+Run `node tests/engine.test.cjs`, `node tests/ui-logic.test.cjs`, and `node tests/stress.test.cjs`. The stress suite imports all 1,701 assets, verifies 11,175 pair calculations, validates an exact $1 billion maximum, and exercises randomized portfolios and resizes from $0.01 to $1 billion. See TEST_STATUS.md for results and limitations. Full interactive browser test: `node tests/browser-smoke.cjs` with Playwright Chromium available.
+
+---
+
 # Beyond the Ticker v0.28 — 200-ETF frozen portfolio explorer
 
 **200 ETFs, 1,500 selectable stock identifiers, one cash asset (1,701 total).** The prior 42 ETFs and 1,500 stock identifiers remain intact; 158 actual additional ETF filing snapshots are present.
