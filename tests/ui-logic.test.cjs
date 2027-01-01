@@ -1,6 +1,6 @@
 /* DOM stub for checking event wiring and report rendering when a browser is unavailable. */
 const assert=require('node:assert/strict'),fs=require('node:fs');
-require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/catalog.js');require('../assets/expanded-funds.js');for(let i=1;i<=6;i++)require('../assets/expanded-stocks-'+i+'.js');require('../assets/engine.js');
+require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/catalog.js');require('../assets/expanded-funds.js');for(let i=1;i<=6;i++)require('../assets/expanded-stocks-'+i+'.js');require('../assets/sec-catalog.js');for(const f of BTT_SEC_CATALOG.fundShards.concat(BTT_SEC_CATALOG.labelShards))require('../assets/'+f);require('../assets/engine.js');
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 class Element {
  constructor(id){this.id=id;this.listeners={};this.attrs={};this.hidden=false;this.dataset={};this.classList={toggle(){}};this.validity={};}
@@ -49,7 +49,7 @@ select(6);$('custom').listeners.click();assert.match($('metrics').innerHTML,/\$1
 $('reset').listeners.click();assert.match($('metrics').innerHTML,/\$100,000/);
 assert.doesNotMatch($('sec-evidence').innerHTML,/href=/);
 console.log('PASS: custom portfolio, add ETF and stock, apply, switch and restore custom allocation, reset.');
-assert.equal($('catalog-count').textContent,'1,543 assets');
+assert.equal($('catalog-count').textContent,'1,701 assets');
 $('asset-search').value='VOO';$('asset-search').listeners.input();assert.match($('new-asset').innerHTML,/value="VOO"/);assert.equal($('new-asset').value,'VOO');
 $('add-asset').listeners.click();
 $('editor-rows').children.find(x=>x.dataset.ticker==='VOO').value='5000';

@@ -7,7 +7,7 @@ await page.locator('#amount-CASH').fill('-1');assert.equal(await page.locator('#
 const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export analysis'}).click();const file=await download;assert.match(file.suggestedFilename(),/btt-invesco-60-40.json/);
 await page.locator('#custom').click();assert.equal(await page.locator('#result-title').textContent(),'Custom portfolio');
 assert.match(await page.locator('#metrics').innerText(),/\$100,000/);
-await page.locator('#amount-CASH').fill('1000');await page.locator('#new-asset').selectOption('SPYM');await page.locator('#add-asset').click();await page.locator('#amount-SPYM').fill('5000');
+await page.locator('#amount-CASH').fill('1000');await page.locator('#asset-search').fill('SPYM');await page.locator('#new-asset').selectOption('SPYM');await page.locator('#add-asset').click();await page.locator('#amount-SPYM').fill('5000');
 await page.locator('#asset-search').fill('AAPL');await page.locator('#new-asset').selectOption('AAPL');await page.locator('#add-asset').click();await page.locator('#amount-AAPL').fill('4000');await page.locator('#apply').click();
 assert.match(await page.locator('#metrics').innerText(),/\$10,000/);assert.match(await page.locator('#companies').innerText(),/AAPL/);assert.equal(await page.locator('#comparison').isVisible(),false);
 const customDownload=page.waitForEvent('download');await page.locator('#export').click();const customFile=await customDownload;assert.equal(customFile.suggestedFilename(),'btt-custom-portfolio.json');const saved=JSON.parse(require('fs').readFileSync(await customFile.path(),'utf8'));assert.equal(saved.allocationUSD.AAPL,4000);assert.equal(saved.total,10000);

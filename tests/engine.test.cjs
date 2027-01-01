@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/catalog.js');require('../assets/expanded-funds.js');for(let i=1;i<=6;i++)require('../assets/expanded-stocks-'+i+'.js');
+require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/catalog.js');require('../assets/expanded-funds.js');for(let i=1;i<=6;i++)require('../assets/expanded-stocks-'+i+'.js');require('../assets/sec-catalog.js');for(const f of BTT_SEC_CATALOG.fundShards.concat(BTT_SEC_CATALOG.labelShards))require('../assets/'+f);
 const E=require('../assets/engine.js'),expect=require('./expected.json');
 const near=(a,b,name)=>assert.ok(Math.abs(a-b)<1e-5*Math.max(1,Math.abs(b)),name+': '+a+' vs '+b);
 for(let i=0;i<11;i++){
@@ -28,9 +28,9 @@ assert.equal(E.compute({AAPL:100}).risk,null);
 assert.equal(E.compute({AAPL:100}).namedTotal,100);
 assert.equal(E.compute({AAPL:100}).sector.technology,undefined);
 console.log('PASS: direct stock + ETF aggregation, direct country attribution, missing sector and risk handled explicitly.');
-assert.equal(Object.keys(E.funds).length,42);
+assert.equal(Object.keys(E.funds).length,200);
 assert.equal(Object.keys(E.stocks).length,1500);
-assert.equal(E.tickers.length,1543);
+assert.equal(E.tickers.length,1701);
 for(const t of E.tickers){
  const r=E.compute({[t]:100});
  assert.equal(r.total,100);near(E.sum(r.allocation),100,'allocation');
@@ -54,4 +54,37 @@ assert.ok(E.sum(E.compute({VXUS:10000}).country)>9500);
 const parsed=E.parseCSV('ticker,amount\r\nVOO,5000.25\r\nAAPL,4999.75\r\n');
 near(E.validate(parsed),10000,'csv total');assert.equal(parsed.VOO,5000.25);
 for(const bad of ['ticker,amount\nVOO,10\nVOO,20','ticker,amount\nNO_SUCH,1','ticker,amount\nAAPL,-1','x,y\nAAPL,2','ticker,amount\nAAPL,1.123','ticker,amount\nCASH,0'])assert.throws(()=>E.parseCSV(bad));
-console.log('PASS: expanded universe, 1,543 single-asset computations, explicit unknown stock geography/sector, expanded covariance, issuer attribution, overlap, nested ETF data, CSV validation.');
+console.log('PASS: expanded universe, 1,701 single-asset computations, explicit unknown stock geography/sector, expanded covariance, issuer attribution, overlap, nested ETF data, CSV validation.');
+const secManifest=require('../assets/sec-manifest.json');
+assert.equal(secManifest.manifest.length,158);
+assert.equal(E.catalog.version,'0.28');
+const groups={};
+for(const m of secManifest.manifest){
+ const d=E.funds[m.ticker],r=E.compute({[m.ticker]:100});
+ assert.ok(d);assert.equal(d.seriesId,m.series_id);assert.equal(d.classId,m.class_id);assert.equal(d.accession,m.accession);
+ assert.equal(d.date,m.date);assert.equal(d.sourceType,'SEC Form N-PORT (bulk as filed)');
+ assert.equal(m.weight_crosscheck_mismatch_rows,0);
+ assert.equal(r.coverage[0].filingDate,m.filed);
+ assert.equal(r.risk,null); // no new covariance invented
+ assert.equal(E.sum(r.sector),0);
+ assert.equal(d.duration,null);
+ assert.ok(m.date>='2026-05-31'&&m.date<='2026-07-31');
+ groups[m.group]=(groups[m.group]||0)+1;
+ if(d.category==='equity'){
+  near(r.namedTotal,m.identified_equity_pct_nav,'retained SEC equity');
+  near(E.sum(r.country),m.issuer_country_attributed_pct_nav,'SEC issuer country');
+  assert.ok(r.namedTotal>0&&d.stocks.length<=500);
+  assert.ok(d.stocks.every(([t,w])=>typeof t==='string'&&w>0));
+  near(E.sum(r.contributions[r.ranked[0][0]]),r.ranked[0][1],'issuer reconciliation');
+ }else{
+  near(E.sum(r.bonds),m.direct_debt_pct_nav,'SEC debt');
+  near(E.sum(r.bondCountry),m.issuer_country_attributed_pct_nav,'SEC bond issuer country');
+  assert.equal(r.namedTotal,0);assert.ok(E.sum(r.bonds)>=75);
+ }
+}
+assert.deepEqual(groups,{'Global Equity':12,'International Equity':30,'US Equity':82,'Fixed Income':34});
+let example=E.compute({IVV:10000,AAPL:2000,VOO:5000,IEF:5000});
+assert.ok(example.contributions.AAPL.IVV>0);near(example.contributions.AAPL.Direct,2000,'direct');
+assert.ok(example.overlap.some(x=>x.pair.includes('IVV')&&x.pair.includes('VOO')));
+assert.ok(E.secLabels.AAPL);assert.ok(E.sum(example.bonds)>0);
+console.log('PASS: 158 actual SEC ETF snapshots (82 US/30 international/12 global/34 fixed income), holdings, NAV reconciliation, identifiers, country, unsupported sector/duration/covariance and mixed-source overlap.');

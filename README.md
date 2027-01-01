@@ -1,3 +1,33 @@
+# Beyond the Ticker v0.28 — 200-ETF frozen portfolio explorer
+
+**200 ETFs, 1,500 selectable stock identifiers, one cash asset (1,701 total).** The prior 42 ETFs and 1,500 stock identifiers remain intact; 158 actual additional ETF filing snapshots are present.
+
+## SEC bulk-data expansion
+
+After TickerInside remained unavailable, the research workflow retrieved the SEC's [Form N-PORT Q3 2026 bulk dataset](https://www.sec.gov/data-research/sec-markets-data/form-n-port-data-sets) (440.95 MB on the SEC download page) and [investment company series/class reference](https://www.sec.gov/data-research/sec-markets-data/investment-company-series-class-information) (June 1, 2026 CSV). These are public, as-filed SEC data; not produced by the custom SEC MCP. No API or SEC access is required by the website.
+
+The offline importer links an explicitly identified ETF class ticker to its unique SEC series and registrant CIK, selects the most recent valid positive-NAV report within the frozen quarter dataset (excluding last filings), and screens for positive long common-equity or physical debt weights. The Q3 filing dataset contains selected **May 31–July 31, 2026 holdings report dates**, not September or live holdings. Series NAV is not ETF share-class AUM. Each added fund has a filing accession, report and filing dates, source URL, series and class ID, selected raw row counts and coverage in `assets/sec-manifest.json`.
+
+The 158 added ETF snapshots are selected for research breadth: 82 U.S. equity issuer-country group, 30 international equity, 12 global equity and 34 fixed income. The screened per-fund positive direct common-equity or physical debt sleeve is at least 75% NAV. Geography: >=90% of attributed common equity issuer-organization country weight is US → US; <=10% US → international; otherwise global. These analytical groupings are not the funds' marketing labels or recommendations. Asset and issuer categories are from Form N-PORT. The fund portfolio includes all classes, not necessarily an ETF-only NAV number.
+
+- Up to 500 positive long common-equity identifiers by weight per new ETF; country totals derive from all qualifying positive common-equity rows, not only the displayed rows. SEC C.5 country is issuer organization, not listing venue or revenue exposure.
+- Tickers are used for US positions only if the mapping to the security CUSIP is unambiguous in the selected filings. Other rows are preserved as ISIN/CUSIP identifiers rather than guessed ticker aliases. Name labels are as filed, not independent confirmation. Holdings across sources may use different identifiers, underestimating overlap. No sector, direct stock identity verification, duration or covariance is inferred from this SEC extraction.
+- Positive long debt types/issuer countries derive from all qualifying rows, with debt category and issuer-type codes. Gross long percentages may exceed 100% of NAV; not normalized. Registered/private fund equity, derivative and short exposures are excluded from new ETF look-through (counts and warnings shown). Original RSSB/RSST explicit nested trace retained. Existing historical subset covariance is unchanged; no new risk history.
+- Exact output can be rebuilt offline from the archived selected input subset (included in the versioned research ZIP) using:
+  ```bash
+  python -m zipfile -e sec-2026q3-selected-inputs.zip /tmp/btt-sec-selected
+  python tools/ingest_sec_nport.py --stage render --output /tmp/btt-sec-selected
+  node tests/engine.test.cjs
+  node tests/ui-logic.test.cjs
+  ```
+  Or download the two original source files from the SEC links listed in the manifest, verify SHA-256, and run `python tools/ingest_sec_nport.py --nport /path/2026q3_nport.zip --series /path/series-2026.csv --output /tmp/btt-sec-all`. Source selection, transformation and sharding are deterministic; the source subset lies in the research archive rather than GitHub because the original bulk data exceeds ordinary file sizes. The manifest preserves entire-source digests and selected-subset digests. Original TickerInside source ZIP and legacy data remain intact.
+
+## Verification
+
+All eleven original Invesco regressions and the prior 55-position example numeric outputs pass unchanged. All 1,701 individual assets compute, including 158 SEC ETFs with source IDs, positive long data, NAV reconciliation, issuer country, no inferred sectors/duration/covariance, and cross-source overlap. Local UI logic tests pass. Full live test evidence is archived separately. This is independent research, not a full risk model or investment recommendation.
+
+---
+
 # Beyond the Ticker — Invesco portfolio research showcase
 
 Human-directed, AI-assisted financial education and portfolio transparency research by Navin Agarwal. This static website displays 11 publicly published Invesco model allocations and supports a separate saved custom portfolio and local, hypothetical editing of **42 archived ETFs, 1,500 direct equity identifiers, and cash** (1,543 selectable assets). It is not a trading system or live market service.

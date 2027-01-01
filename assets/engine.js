@@ -2,7 +2,11 @@
 (function (root) {
   'use strict';
   const meta = root.BTT_META, funds = Object.assign({}, root.BTT_FUNDS_1, root.BTT_FUNDS_2, root.BTT_FUNDS_3, root.BTT_EXPANDED_FUNDS);
-  const catalog=root.BTT_CATALOG||{}, archive=Object.fromEntries((catalog.manifest||[]).map(d=>[d.ticker,d]));
+  const secCatalog=root.BTT_SEC_CATALOG||{},catalog={...(root.BTT_CATALOG||{}),...secCatalog},secLabels={};
+  for(let i=1;i<=(secCatalog.fundShardCount||0);i++)Object.assign(funds,root['BTT_SEC_FUNDS_'+i]||{});
+  for(let i=1;i<=(secCatalog.labelShardCount||0);i++)Object.assign(secLabels,root['BTT_SEC_LABELS_'+i]||{});
+  if(secCatalog.fundCount&&Object.keys(funds).length!==secCatalog.fundCount)throw Error('Incomplete frozen ETF catalog');
+  const archive=Object.fromEntries((catalog.manifest||[]).map(d=>[d.ticker,d]));
   const classes = Object.fromEntries(meta.matrix.rows.map(r => [r[0], r[1]]));
   const stocks = {...(root.BTT_STOCKS||{})};
   for(let i=1;i<=6;i++)for(const [t,source,observedIn] of root['BTT_EXPANDED_STOCKS_'+i]||[]){
@@ -66,7 +70,7 @@
       const d=funds[t];if(!d)throw Error('No archived snapshot for '+t);
       if(d.date)dates.push(d.date);
       const cv={ticker:t,...d,allocation:a,named:0};
-      if(d.nested)nested.push(t);
+      if(d.nested||d.nestedUnresolved)nested.push(t);
       if(d.strategy?.includes('overlay not measured'))unmeasuredOverlays.push(t);
       if(d.category==='equity'&&!d.nested){
         equityFund(t,a,t,cv);
@@ -119,6 +123,6 @@
     }
     validate(out);return out;
   }
-  root.BTT={meta,catalog,funds,stocks,classes,tickers,groups,model,compute,sorted,validate,sum,canon,parseCSV};
+  root.BTT={meta,catalog,secLabels,funds,stocks,classes,tickers,groups,model,compute,sorted,validate,sum,canon,parseCSV};
   if(typeof module!=='undefined')module.exports=root.BTT;
 })(globalThis);

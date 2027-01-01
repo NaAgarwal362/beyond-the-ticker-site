@@ -1,14 +1,8 @@
-# v0.27 verification (2026-12-31)
+# v0.28 verification — December 31, 2026 Eastern
 
-## Passed locally
-- Deterministic offline catalog generation from 27 existing holdings captures and an archived risk response.
-- All 11 original Invesco model regression results compared with the prior Python benchmark: original capital allocation, look-through, sectors, countries, bond types, duration, risk and derivative values retained.
-- All 1,543 selectable individual assets computed successfully with finite named equity, valid capital and explicit unverified direct-stock classifications.
-- Expanded covariance coverage selection; two-source overlap lower bound; exact issuer contribution reconciliation; nested RSSB/RSST trace and country aggregation; CSV validation.
-- DOM-stub event wiring: model selection, edits, custom portfolio restoration, resize/reset, search/filter, issuer details, reference comparison and CSV import (including rejection without changing previous portfolio).
-
-## Browser testing
-Local Playwright launcher is installed, but Chromium's binary is missing (`/usr/lib/chromium/chromium: not found`). Browser test script was updated to cover expanded controls; full local desktop/mobile test cannot run in this environment. Published-site checks are recorded separately in the versioned project archive. No claim of full browser automation or mobile validation until performed.
-
-## Data limits
-42 ETFs and 1,500 direct equity identifiers, including 30 legacy named identities and 1,470 new archived ticker-level entries with unknown issuer names/countries/sectors/listing status. 27 archived input capture files plus risk; 24 added ETF snapshots. Source provider connector failed; browser returned service error. Frozen data only, no live financial requests or fabricated holdings. Target 75/200 ETFs not reached. Existing SEC archival examples unchanged.
+- Official SEC Q3 2026 N-PORT and June 2026 series/class files downloaded and parsed offline with SHA-256 provenance. Screened 470 matched candidates from 3,959 eligible identity mappings before asset-profile screening; 445 passed direct exposure and NAV checks. Selected 158 unique new ETF series/class ticker matches: 82 US Equity, 30 International Equity, 12 Global Equity, 34 Fixed Income. 152,695 as-filed holdings rows and 139,093 equity identifier rows retained in the selected source subset. Report dates May 31–July 31, 2026 (Q3 filing package). No synthetic positions.
+- 200 ETFs, 1,500 existing stock identifiers, cash = 1,701. All 11 original Invesco baseline comparisons, all 1,701 individual holdings, 158 SEC snapshots' manifest checks and mixed-source issuer trace/overlap tests pass.
+- Independent raw TSV cross-check: IVV common equity Apple CUSIP 037833100 = 6.582279707468% of NAV; engine $658.227971 of $10,000. IEF long US Treasury debt = 98.21348028635602%; engine $9,821.348029 of $10,000. All positive qualifying selected holdings' reported weight vs USD value / NAV discrepancies within defined tolerance (0.05 pp or 2% of weight, greater of).
+- v0.27 synthetic 55-position actual browser export matches the new engine's original total, allocations, equity, top-10, covariance, nested/overlay outputs exactly. Existing original funds unchanged.
+- Search/filter, local CSV import, references, issuer trace and validation tested with DOM stub. Local full Playwright browser executable is unavailable; deployed-site browser checks recorded separately in user archive. 
+- 158 new ETF snapshots have no verified sector/duration/covariance attribution. Securities use unambiguous filed US ticker+CUSIP mapping or ISIN/CUSIP, so mixed-source overlap can understate exposure. 118 selected filings have derivative rows, 11 have unresolved fund equity rows, one has short rows; not measured. Gross positive equity or debt may exceed 100% NAV. No live API or SEC queries.
