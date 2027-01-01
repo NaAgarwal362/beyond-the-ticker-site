@@ -1,0 +1,853 @@
+{
+  "version": "0.27",
+  "fundCount": 42,
+  "stockCount": 1500,
+  "qualifiedStockCount": 735,
+  "candidateCount": 2707,
+  "legacyFunds": [
+    "AGG",
+    "AVEM",
+    "BKLN",
+    "FALN",
+    "GOVI",
+    "GTO",
+    "ICLO",
+    "IMFL",
+    "JMEE",
+    "OMFL",
+    "PCY",
+    "QQQM",
+    "RWL",
+    "SPYM",
+    "VEA",
+    "VRIG",
+    "VSS",
+    "WTMF"
+  ],
+  "risk": {
+    "computed": true,
+    "weeks_used": 156,
+    "prices_as_of": "2026-12-29",
+    "covariance_annualised_pct2": {
+      "labels": [
+        "VOO",
+        "VTI",
+        "QQQ",
+        "SCHD",
+        "RSP",
+        "IWM",
+        "VB",
+        "VXUS",
+        "VEA",
+        "IEFA",
+        "VWO",
+        "VT",
+        "VGK",
+        "EWJ",
+        "BND",
+        "AGG",
+        "TLT",
+        "TIP"
+      ],
+      "rows": [
+        [
+          232.2,
+          234.1,
+          304.6,
+          120.9,
+          172.4,
+          234.1,
+          216.1,
+          185.2,
+          183.2,
+          177.5,
+          187.1,
+          215.9,
+          161.7,
+          230.8,
+          -1.4,
+          -1,
+          -15.1,
+          -0.6
+        ],
+        [
+          234.1,
+          237.5,
+          304.9,
+          127.8,
+          179.6,
+          249,
+          228.6,
+          189.2,
+          187.8,
+          181.4,
+          189.7,
+          219.4,
+          165.1,
+          235.9,
+          -0.7,
+          -0.2,
+          -13.6,
+          0.1
+        ],
+        [
+          304.6,
+          304.9,
+          444.1,
+          111,
+          193.8,
+          282.6,
+          256.2,
+          237.6,
+          229.2,
+          215.4,
+          252.6,
+          279.4,
+          186,
+          306.2,
+          -6.1,
+          -5.3,
+          -27.8,
+          -4.6
+        ],
+        [
+          120.9,
+          127.8,
+          111,
+          181.8,
+          151.6,
+          189.5,
+          175.6,
+          120.2,
+          127.9,
+          127.4,
+          101.6,
+          125,
+          127.3,
+          138.4,
+          2.6,
+          2.6,
+          -3.3,
+          5.1
+        ],
+        [
+          172.4,
+          179.6,
+          193.8,
+          151.6,
+          177,
+          231.4,
+          215.7,
+          159.8,
+          164.3,
+          161.7,
+          148.2,
+          172.3,
+          156.1,
+          186.7,
+          6.6,
+          6.9,
+          5.1,
+          6.2
+        ],
+        [
+          234.1,
+          249,
+          282.6,
+          189.5,
+          231.4,
+          380.2,
+          326.1,
+          217.2,
+          221.3,
+          208.7,
+          205.9,
+          236.2,
+          190.5,
+          264.4,
+          9.6,
+          10,
+          6.3,
+          10.9
+        ],
+        [
+          216.1,
+          228.6,
+          256.2,
+          175.6,
+          215.7,
+          326.1,
+          292.9,
+          197.1,
+          201.1,
+          192.4,
+          185.7,
+          216.3,
+          178.4,
+          238.1,
+          7.6,
+          8,
+          3.1,
+          8.2
+        ],
+        [
+          185.2,
+          189.2,
+          237.6,
+          120.2,
+          159.8,
+          217.2,
+          197.1,
+          235.4,
+          238,
+          228.8,
+          232.3,
+          206.8,
+          220.1,
+          275.1,
+          4.2,
+          4.4,
+          -5.7,
+          1.8
+        ],
+        [
+          183.2,
+          187.8,
+          229.2,
+          127.9,
+          164.3,
+          221.3,
+          201.1,
+          238,
+          248.2,
+          238.1,
+          219.3,
+          207.4,
+          231.4,
+          284.4,
+          5.6,
+          5.5,
+          -3.3,
+          3.7
+        ],
+        [
+          177.5,
+          181.4,
+          215.4,
+          127.4,
+          161.7,
+          208.7,
+          192.4,
+          228.8,
+          238.1,
+          235.7,
+          208.2,
+          199.6,
+          231.9,
+          274.9,
+          4.9,
+          5,
+          -5.4,
+          3.1
+        ],
+        [
+          187.1,
+          189.7,
+          252.6,
+          101.6,
+          148.2,
+          205.9,
+          185.7,
+          232.3,
+          219.3,
+          208.2,
+          276,
+          206.2,
+          198.2,
+          248.6,
+          2.6,
+          2.9,
+          -7.4,
+          -1.5
+        ],
+        [
+          215.9,
+          219.4,
+          279.4,
+          125,
+          172.3,
+          236.2,
+          216.3,
+          206.8,
+          207.4,
+          199.6,
+          206.2,
+          215,
+          186.5,
+          250.6,
+          1.2,
+          1.5,
+          -10.5,
+          0.9
+        ],
+        [
+          161.7,
+          165.1,
+          186,
+          127.3,
+          156.1,
+          190.5,
+          178.4,
+          220.1,
+          231.4,
+          231.9,
+          198.2,
+          186.5,
+          243.9,
+          233.3,
+          5.7,
+          5.7,
+          -4.1,
+          3.8
+        ],
+        [
+          230.8,
+          235.9,
+          306.2,
+          138.4,
+          186.7,
+          264.4,
+          238.1,
+          275.1,
+          284.4,
+          274.9,
+          248.6,
+          250.6,
+          233.3,
+          426.6,
+          2.6,
+          2.6,
+          -11.3,
+          0.8
+        ],
+        [
+          -1.4,
+          -0.7,
+          -6.1,
+          2.6,
+          6.6,
+          9.6,
+          7.6,
+          4.2,
+          5.6,
+          4.9,
+          2.6,
+          1.2,
+          5.7,
+          2.6,
+          22.4,
+          22.7,
+          54.7,
+          17.7
+        ],
+        [
+          -1,
+          -0.2,
+          -5.3,
+          2.6,
+          6.9,
+          10,
+          8,
+          4.4,
+          5.5,
+          5,
+          2.9,
+          1.5,
+          5.7,
+          2.6,
+          22.7,
+          23.1,
+          55.7,
+          17.9
+        ],
+        [
+          -15.1,
+          -13.6,
+          -27.8,
+          -3.3,
+          5.1,
+          6.3,
+          3.1,
+          -5.7,
+          -3.3,
+          -5.4,
+          -7.4,
+          -10.5,
+          -4.1,
+          -11.3,
+          54.7,
+          55.7,
+          147.5,
+          41.7
+        ],
+        [
+          -0.6,
+          0.1,
+          -4.6,
+          5.1,
+          6.2,
+          10.9,
+          8.2,
+          1.8,
+          3.7,
+          3.1,
+          -1.5,
+          0.9,
+          3.8,
+          0.8,
+          17.7,
+          17.9,
+          41.7,
+          17
+        ]
+      ]
+    },
+    "source": {
+      "provider": "TickerInside",
+      "links": [
+        {
+          "ticker": "VOO",
+          "page_url": "https://tickerinside.com/etf/voo/",
+          "api_url": "https://tickerinside.com/api/v1/fund/voo.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000657/",
+          "source_file": {
+            "accession": "0000036405-26-000657",
+            "url": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000657/"
+          }
+        },
+        {
+          "ticker": "VTI",
+          "page_url": "https://tickerinside.com/etf/vti/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vti.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000663/",
+          "source_file": {
+            "accession": "0000036405-26-000663",
+            "url": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000663/"
+          }
+        },
+        {
+          "ticker": "QQQ",
+          "page_url": "https://tickerinside.com/etf/qqq/",
+          "api_url": "https://tickerinside.com/api/v1/fund/qqq.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1067839/000106783926000035/",
+          "source_file": {
+            "accession": "0001067839-26-000035",
+            "url": "https://www.sec.gov/Archives/edgar/data/1067839/000106783926000035/"
+          }
+        },
+        {
+          "ticker": "SCHD",
+          "page_url": "https://tickerinside.com/etf/schd/",
+          "api_url": "https://tickerinside.com/api/v1/fund/schd.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1454889/000141036826108609/",
+          "source_file": {
+            "accession": "0001410368-26-108609",
+            "url": "https://www.sec.gov/Archives/edgar/data/1454889/000141036826108609/"
+          }
+        },
+        {
+          "ticker": "RSP",
+          "page_url": "https://tickerinside.com/etf/rsp/",
+          "api_url": "https://tickerinside.com/api/v1/fund/rsp.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1209466/000120946626001884/",
+          "source_file": {
+            "accession": "0001209466-26-001884",
+            "url": "https://www.sec.gov/Archives/edgar/data/1209466/000120946626001884/"
+          }
+        },
+        {
+          "ticker": "IWM",
+          "page_url": "https://tickerinside.com/etf/iwm/",
+          "api_url": "https://tickerinside.com/api/v1/fund/iwm.json",
+          "holdings_source": "issuer file",
+          "source_file": {
+            "url": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/latest-holdings.csv",
+            "sha256": "7169e36929086911ae9cb5e9e63f2fc0edf4f698fcd9d1256874565ca6b6cef3",
+            "fetched_at": "2026-12-30T02:33:41Z"
+          }
+        },
+        {
+          "ticker": "VB",
+          "page_url": "https://tickerinside.com/etf/vb/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vb.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000662/",
+          "source_file": {
+            "accession": "0000036405-26-000662",
+            "url": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000662/"
+          }
+        },
+        {
+          "ticker": "VXUS",
+          "page_url": "https://tickerinside.com/etf/vxus/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vxus.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/736054/000073605426000369/",
+          "source_file": {
+            "accession": "0000736054-26-000369",
+            "url": "https://www.sec.gov/Archives/edgar/data/736054/000073605426000369/"
+          }
+        },
+        {
+          "ticker": "VEA",
+          "page_url": "https://tickerinside.com/etf/vea/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vea.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/923202/000092320226000212/",
+          "source_file": {
+            "accession": "0000923202-26-000212",
+            "url": "https://www.sec.gov/Archives/edgar/data/923202/000092320226000212/"
+          }
+        },
+        {
+          "ticker": "IEFA",
+          "page_url": "https://tickerinside.com/etf/iefa/",
+          "api_url": "https://tickerinside.com/api/v1/fund/iefa.json",
+          "holdings_source": "issuer file",
+          "source_file": {
+            "url": "https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf/latest-holdings.csv",
+            "sha256": "040a4d5def304833ad7b8bd1cd1cdafc770ca07a281b215a46beb2ce1d1ac6b0",
+            "fetched_at": "2026-12-30T02:32:39Z"
+          }
+        },
+        {
+          "ticker": "VWO",
+          "page_url": "https://tickerinside.com/etf/vwo/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vwo.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000369/",
+          "source_file": {
+            "accession": "0000857489-26-000369",
+            "url": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000369/"
+          }
+        },
+        {
+          "ticker": "VT",
+          "page_url": "https://tickerinside.com/etf/vt/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vt.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000372/",
+          "source_file": {
+            "accession": "0000857489-26-000372",
+            "url": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000372/"
+          }
+        },
+        {
+          "ticker": "VGK",
+          "page_url": "https://tickerinside.com/etf/vgk/",
+          "api_url": "https://tickerinside.com/api/v1/fund/vgk.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000368/",
+          "source_file": {
+            "accession": "0000857489-26-000368",
+            "url": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000368/"
+          }
+        },
+        {
+          "ticker": "EWJ",
+          "page_url": "https://tickerinside.com/etf/ewj/",
+          "api_url": "https://tickerinside.com/api/v1/fund/ewj.json",
+          "holdings_source": "issuer file",
+          "source_file": {
+            "url": "https://www.ishares.com/us/products/239665/ishares-msci-japan-etf/latest-holdings.csv",
+            "sha256": "6dd939d55a08b93d6ddfbd4237d8a5e7bd7d1f28a44299db7a1789160ad2363b",
+            "fetched_at": "2026-12-30T02:31:45Z"
+          }
+        },
+        {
+          "ticker": "BND",
+          "page_url": "https://tickerinside.com/etf/bnd/",
+          "api_url": "https://tickerinside.com/api/v1/etf/bnd.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/794105/000079410526000385/"
+        },
+        {
+          "ticker": "AGG",
+          "page_url": "https://tickerinside.com/etf/agg/",
+          "api_url": "https://tickerinside.com/api/v1/etf/agg.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1100663/000141036826108090/"
+        },
+        {
+          "ticker": "TLT",
+          "page_url": "https://tickerinside.com/etf/tlt/",
+          "api_url": "https://tickerinside.com/api/v1/etf/tlt.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1100663/000207169126024225/"
+        },
+        {
+          "ticker": "TIP",
+          "page_url": "https://tickerinside.com/etf/tip/",
+          "api_url": "https://tickerinside.com/api/v1/etf/tip.json",
+          "holdings_source": "SEC Form N-PORT",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/1100663/000207169126031260/"
+        }
+      ],
+      "license": "CC BY 4.0",
+      "cite_as": "TickerInside (https://tickerinside.com/), risk of VOO, VTI, QQQ, SCHD, RSP, IWM, VB, VXUS, VEA, IEFA, VWO, VT, VGK, EWJ, BND, AGG, TLT and TIP, from the issuers' holdings files and SEC Form N-PORT filings, dated as shown.",
+      "benchmark_url": "https://tickerinside.com/api/v1/fund/spy.json"
+    },
+    "sha256": "fee3f9c90fb4160c0d477067328ce4dacc5a034d87f8b507615beba058f9267d"
+  },
+  "manifest": [
+    {
+      "ticker": "SPTM",
+      "file": "SPTM.json",
+      "sha256": "d231c4b347c113354148148cc5931751557e32d9c2e3e3797f4b462708be70f9",
+      "date": "2026-12-28",
+      "reused_legacy": false,
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-sptm.xlsx",
+      "provider": "https://tickerinside.com/api/v1/fund/sptm.json"
+    },
+    {
+      "ticker": "SPYM",
+      "file": "SPYM.json",
+      "sha256": "4ad95aae2360f47225b7339bd9411d25f6ec4b79f6b6783123051e0eb0b13012",
+      "date": "2026-12-28",
+      "reused_legacy": true,
+      "source": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spym.xlsx",
+      "provider": "https://tickerinside.com/api/v1/fund/spym.json"
+    },
+    {
+      "ticker": "AGG",
+      "file": "holdings_AGG.json",
+      "sha256": "f1d4151b1b2bcfde1cca60d1157198a9a8dfa0b0563ec5320981f7272e74ce5f",
+      "date": "2026-08-31",
+      "reused_legacy": true,
+      "source": "https://www.sec.gov/Archives/edgar/data/1100663/000141036826108090/",
+      "provider": "https://tickerinside.com/api/v1/etf/agg.json"
+    },
+    {
+      "ticker": "BND",
+      "file": "holdings_BND.json",
+      "sha256": "5f8ac8b8e25e34871ddc1614fdbe9b316db194efb9684639e3517eadb9754889",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/794105/000079410526000385/",
+      "provider": "https://tickerinside.com/api/v1/etf/bnd.json"
+    },
+    {
+      "ticker": "BNDX",
+      "file": "holdings_BNDX.json",
+      "sha256": "e455358a3c3c6b66cee5a947d48b3162bd7abbe0477e38ce41d4350a5c959866",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1532203/000153220326000160/",
+      "provider": "https://tickerinside.com/api/v1/etf/bndx.json"
+    },
+    {
+      "ticker": "EWJ",
+      "file": "holdings_EWJ.json",
+      "sha256": "43c8ffdd1e5fa2a7d4c3b7e69dff83c0c05b0aa04920d25f4178a4fed8921aab",
+      "date": "2026-12-28",
+      "reused_legacy": false,
+      "source": "https://www.ishares.com/us/products/239665/ishares-msci-japan-etf/latest-holdings.csv",
+      "provider": "https://tickerinside.com/api/v1/fund/ewj.json"
+    },
+    {
+      "ticker": "GDE",
+      "file": "holdings_GDE.json",
+      "sha256": "be37514587a349ac33d448a8a508cda58de895d281a81361c2817f4eeb46ee63",
+      "date": "2026-08-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1350487/000094040026041999/",
+      "provider": "https://tickerinside.com/api/v1/fund/gde.json"
+    },
+    {
+      "ticker": "IEFA",
+      "file": "holdings_IEFA.json",
+      "sha256": "3e201a0c07e7dde46250d3f76b2eb0b1a18f88bb911afdf292522324b3ff7d8f",
+      "date": "2026-12-28",
+      "reused_legacy": false,
+      "source": "https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf/latest-holdings.csv",
+      "provider": "https://tickerinside.com/api/v1/fund/iefa.json"
+    },
+    {
+      "ticker": "IWM",
+      "file": "holdings_IWM.json",
+      "sha256": "1d38109c2dd330779b8b237766603112fbb4d6cd12516f0de71aec76c3f89700",
+      "date": "2026-12-28",
+      "reused_legacy": false,
+      "source": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/latest-holdings.csv",
+      "provider": "https://tickerinside.com/api/v1/fund/iwm.json"
+    },
+    {
+      "ticker": "NTSI",
+      "file": "holdings_NTSI.json",
+      "sha256": "101f462f953d4f7ca59d03cc0c990ab99332957062440a19346132da1079a91f",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1350487/000094040026048623/",
+      "provider": "https://tickerinside.com/api/v1/fund/ntsi.json"
+    },
+    {
+      "ticker": "NTSX",
+      "file": "holdings_NTSX.json",
+      "sha256": "b98ef5edfe02ac00c837bb135f5d823f485592ca2a296c5f9664fb3595a89345",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1350487/000094040026048616/",
+      "provider": "https://tickerinside.com/api/v1/fund/ntsx.json"
+    },
+    {
+      "ticker": "QQQ",
+      "file": "holdings_QQQ.json",
+      "sha256": "25aa24e028feca32743e7a7017f658bc270548a401329ee2252ed526f0c3ece3",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1067839/000106783926000035/",
+      "provider": "https://tickerinside.com/api/v1/fund/qqq.json"
+    },
+    {
+      "ticker": "RSP",
+      "file": "holdings_RSP.json",
+      "sha256": "cc084c6c87d85ab44f2002be30fef0c7ccf675813ebfca6ba0f9fde5a8e91c78",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1209466/000120946626001884/",
+      "provider": "https://tickerinside.com/api/v1/fund/rsp.json"
+    },
+    {
+      "ticker": "RSSB",
+      "file": "holdings_RSSB.json",
+      "sha256": "ae56a295db5b7c49c40e55f07f70fb0b4044519378ddaab925defd6e685336fb",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1924868/000200032426007622/",
+      "provider": "https://tickerinside.com/api/v1/etf/rssb.json"
+    },
+    {
+      "ticker": "RSST",
+      "file": "holdings_RSST.json",
+      "sha256": "579f8631d6aa206c3cffb415c689a23b3f30c7108b5079d947fcdfa74c0c2708",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1924868/000200032426007625/",
+      "provider": "https://tickerinside.com/api/v1/fund/rsst.json"
+    },
+    {
+      "ticker": "SCHD",
+      "file": "holdings_SCHD.json",
+      "sha256": "f6cea21cba621767ce64f16315717cbb586baabca91e1b6cb60789ec17e24bcf",
+      "date": "2026-08-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1454889/000141036826108609/",
+      "provider": "https://tickerinside.com/api/v1/fund/schd.json"
+    },
+    {
+      "ticker": "TIP",
+      "file": "holdings_TIP.json",
+      "sha256": "0cf8166d2c02b60940edf4e8704d6e815ccc692fa12556c2cb66a9e975cc9151",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1100663/000207169126031260/",
+      "provider": "https://tickerinside.com/api/v1/etf/tip.json"
+    },
+    {
+      "ticker": "TLT",
+      "file": "holdings_TLT.json",
+      "sha256": "4b5d23c5e084cd0de49202a8af809927970e8d5718b3dcec0153027e5e48dc23",
+      "date": "2026-08-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1100663/000207169126024225/",
+      "provider": "https://tickerinside.com/api/v1/etf/tlt.json"
+    },
+    {
+      "ticker": "VB",
+      "file": "holdings_VB.json",
+      "sha256": "763e06ced865de064e33a85f4d829b7a57bbf2957c252699550c2aaa1fb24aea",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000662/",
+      "provider": "https://tickerinside.com/api/v1/fund/vb.json"
+    },
+    {
+      "ticker": "VEA",
+      "file": "holdings_VEA.json",
+      "sha256": "2f1ed366c9a1f9e8b8abebdfc4390e8520507ccf8a24caa9930170360e7facd6",
+      "date": "2026-09-30",
+      "reused_legacy": true,
+      "source": "https://www.sec.gov/Archives/edgar/data/923202/000092320226000212/",
+      "provider": "https://tickerinside.com/api/v1/fund/vea.json"
+    },
+    {
+      "ticker": "VGIT",
+      "file": "holdings_VGIT.json",
+      "sha256": "7d645ef5a42cea3cd108bb3b6007bc46ad08c81358ea32efef76854b650cc907",
+      "date": "2026-08-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/1021882/000102188226000837/",
+      "provider": "https://tickerinside.com/api/v1/etf/vgit.json"
+    },
+    {
+      "ticker": "VGK",
+      "file": "holdings_VGK.json",
+      "sha256": "62055fabb7131c9e0ddf4f4513b9adbc5a9d4d0aae0753876e88ee5f566b22e6",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000368/",
+      "provider": "https://tickerinside.com/api/v1/fund/vgk.json"
+    },
+    {
+      "ticker": "VOO",
+      "file": "holdings_VOO.json",
+      "sha256": "9607c1224cb0fb6047c2a582d07236f80a9f3e9f19a44fbbc58fa362c01f4846",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000657/",
+      "provider": "https://tickerinside.com/api/v1/fund/voo.json"
+    },
+    {
+      "ticker": "VT",
+      "file": "holdings_VT.json",
+      "sha256": "fd75eadeb571e9e6abcb9e47d1aac128fe33ba8f4850d1ef824222311f09414c",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000372/",
+      "provider": "https://tickerinside.com/api/v1/fund/vt.json"
+    },
+    {
+      "ticker": "VTI",
+      "file": "holdings_VTI.json",
+      "sha256": "b36d49ac4e9ba2cb85068280223659e424ff4996b93bf21d38179cb6ba9e13e8",
+      "date": "2026-09-30",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/36405/000003640526000663/",
+      "provider": "https://tickerinside.com/api/v1/fund/vti.json"
+    },
+    {
+      "ticker": "VWO",
+      "file": "holdings_VWO.json",
+      "sha256": "0c776dea317d94a22cb00c5e9db66a4f95be8cf97b24fc14a26ccf23bca071ee",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/857489/000085748926000369/",
+      "provider": "https://tickerinside.com/api/v1/fund/vwo.json"
+    },
+    {
+      "ticker": "VXUS",
+      "file": "holdings_VXUS.json",
+      "sha256": "e3729a8274e7ac6b74d451bff3d76b6c3a6ee6bd3a0a625e31d3c079fd74aa31",
+      "date": "2026-10-31",
+      "reused_legacy": false,
+      "source": "https://www.sec.gov/Archives/edgar/data/736054/000073605426000369/",
+      "provider": "https://tickerinside.com/api/v1/fund/vxus.json"
+    }
+  ],
+  "license": "TickerInside, CC BY 4.0; transformed archived data"
+}

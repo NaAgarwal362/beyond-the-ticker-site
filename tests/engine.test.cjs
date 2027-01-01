@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');
+require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/catalog.js');require('../assets/expanded-funds.js');for(let i=1;i<=6;i++)require('../assets/expanded-stocks-'+i+'.js');
 const E=require('../assets/engine.js'),expect=require('./expected.json');
 const near=(a,b,name)=>assert.ok(Math.abs(a-b)<1e-5*Math.max(1,Math.abs(b)),name+': '+a+' vs '+b);
 for(let i=0;i<11;i++){
@@ -28,3 +28,30 @@ assert.equal(E.compute({AAPL:100}).risk,null);
 assert.equal(E.compute({AAPL:100}).namedTotal,100);
 assert.equal(E.compute({AAPL:100}).sector.technology,undefined);
 console.log('PASS: direct stock + ETF aggregation, direct country attribution, missing sector and risk handled explicitly.');
+assert.equal(Object.keys(E.funds).length,42);
+assert.equal(Object.keys(E.stocks).length,1500);
+assert.equal(E.tickers.length,1543);
+for(const t of E.tickers){
+ const r=E.compute({[t]:100});
+ assert.equal(r.total,100);near(E.sum(r.allocation),100,'allocation');
+ assert.ok(Number.isFinite(r.namedTotal));assert.ok(r.namedTotal>=0);
+ if(E.stocks[t]?.identityStatus){assert.equal(E.classes[t],'Unclassified Equity');assert.equal(E.sum(r.country),0);assert.equal(E.sum(r.sector),0);assert.equal(r.namedTotal,100);assert.ok(r.dates.length);}
+}
+const ex=E.compute({VOO:10000,VTI:10000,AAPL:1000});
+assert.equal(ex.risk.snapshot,'Expanded archived covariance');
+near(ex.risk.capital,20000,'expanded covariance coverage');
+near(E.sum(ex.contributions.AAPL),ex.appleExposure,'issuer trace');
+assert.equal(ex.contributions.AAPL.Direct,1000);
+assert.equal(ex.overlap[0].method,'Returned-row lower bound');
+const w=t=>E.compute({[t]:100}).ranked;
+const vti=Object.fromEntries(w('VTI'));
+near(ex.overlap[0].by_weight,w('VOO').reduce((s,[t,x])=>s+Math.min(x,vti[t]||0),0),'overlap min weights');
+const rsst=E.compute({RSST:10000});
+near(rsst.namedTotal,E.compute({SPYM:7593}).namedTotal,'nested look-through');
+assert.equal(rsst.nestedUsed[0].child,'SPYM');assert.equal(rsst.unmeasuredOverlays[0],'RSST');
+const rssb=E.compute({RSSB:10000});assert.equal(rssb.nestedUsed.length,2);near(E.sum(rssb.country),E.sum(E.compute({SPTM:5414}).country)+E.sum(E.compute({VXUS:3562}).country),'nested country');
+assert.ok(E.sum(E.compute({VXUS:10000}).country)>9500);
+const parsed=E.parseCSV('ticker,amount\r\nVOO,5000.25\r\nAAPL,4999.75\r\n');
+near(E.validate(parsed),10000,'csv total');assert.equal(parsed.VOO,5000.25);
+for(const bad of ['ticker,amount\nVOO,10\nVOO,20','ticker,amount\nNO_SUCH,1','ticker,amount\nAAPL,-1','x,y\nAAPL,2','ticker,amount\nAAPL,1.123','ticker,amount\nCASH,0'])assert.throws(()=>E.parseCSV(bad));
+console.log('PASS: expanded universe, 1,543 single-asset computations, explicit unknown stock geography/sector, expanded covariance, issuer attribution, overlap, nested ETF data, CSV validation.');

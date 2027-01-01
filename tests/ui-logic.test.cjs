@@ -1,6 +1,6 @@
 /* DOM stub for checking event wiring and report rendering when a browser is unavailable. */
 const assert=require('node:assert/strict'),fs=require('node:fs');
-require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/engine.js');
+require('../assets/meta.js');require('../assets/funds-1.js');require('../assets/funds-2.js');require('../assets/funds-3.js');require('../assets/stocks.js');require('../assets/catalog.js');require('../assets/expanded-funds.js');for(let i=1;i<=6;i++)require('../assets/expanded-stocks-'+i+'.js');require('../assets/engine.js');
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 class Element {
  constructor(id){this.id=id;this.listeners={};this.attrs={};this.hidden=false;this.dataset={};this.classList={toggle(){}};this.validity={};}
@@ -49,3 +49,18 @@ select(6);$('custom').listeners.click();assert.match($('metrics').innerHTML,/\$1
 $('reset').listeners.click();assert.match($('metrics').innerHTML,/\$100,000/);
 assert.doesNotMatch($('sec-evidence').innerHTML,/href=/);
 console.log('PASS: custom portfolio, add ETF and stock, apply, switch and restore custom allocation, reset.');
+assert.equal($('catalog-count').textContent,'1,543 assets');
+$('asset-search').value='VOO';$('asset-search').listeners.input();assert.match($('new-asset').innerHTML,/value="VOO"/);assert.equal($('new-asset').value,'VOO');
+$('add-asset').listeners.click();
+$('editor-rows').children.find(x=>x.dataset.ticker==='VOO').value='5000';
+$('apply').listeners.click();
+$('issuer-search').value='AAPL';$('issuer-search').listeners.input();assert.match($('issuer-breakdown').innerHTML,/VOO/);
+$('save-reference').listeners.click();assert.equal($('custom-comparison').hidden,false);
+$('editor-rows').children.find(x=>x.dataset.ticker==='VOO').value='10000';$('apply').listeners.click();assert.match($('custom-comparison').innerHTML,/pp/);
+$('clear-reference').listeners.click();assert.equal($('custom-comparison').hidden,true);
+$('asset-search').value='';$('asset-type').value='stock';$('asset-region').value='Unclassified Equity';$('asset-region').listeners.change();assert.match($('asset-matches').textContent,/1,470 matching/);
+(async()=>{
+ $('csv-file').files=[{size:38,text:async()=>'ticker,amount\nVTI,5000\nAAPL,5000'}];await $('csv-file').listeners.change();assert.match($('metrics').innerHTML,/\$10,000/);assert.match($('companies').innerHTML,/AAPL/);
+ $('csv-file').files=[{size:38,text:async()=>'ticker,amount\nNOTSUPPORTED,400'}];await $('csv-file').listeners.change();assert.equal($('form-error').hidden,false);assert.match($('metrics').innerHTML,/\$10,000/);
+ console.log('PASS: search/filter, exact-ticker selection, issuer trace, reference comparison, valid and invalid CSV import.');
+})().catch(e=>{console.error(e);process.exit(1)});

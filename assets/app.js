@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const E=globalThis.BTT, $=id=>document.getElementById(id);
-  const groupClass={'US Equity':'usa','International Equity':'intl','Fixed Income':'fixed','Alternative':'alt','Cash':'cash'};
+  const groupClass={'US Equity':'usa','International Equity':'intl','Global Equity':'global','Unclassified Equity':'unclassified','Fixed Income':'fixed','Alternative':'alt','Cash':'cash'};
   const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   const usd2=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
   const dollars=v=>v===null||!Number.isFinite(v)?'Not available':usd.format(v);
@@ -20,16 +20,31 @@
   let selected=6, applied=E.model(selected), result=E.compute(applied), dirty=false;
   const baseline=E.meta.matrix.models.map((_,i)=>E.compute(E.model(i)));
   const customSeed=()=>({CASH:100000});
-  let customSaved=customSeed();
+  let customSaved=customSeed(),reference=null;
   try{const v=JSON.parse(localStorage.getItem('btt-custom-v1'));if(v){E.validate(v);customSaved=v;}}catch{}
   function buildModels(){
     $('model-options').innerHTML=baseline.map((r,i)=>'<button type="button" class="model-button" data-model="'+i+'" aria-pressed="'+(i===selected)+'" aria-label="Invesco '+E.meta.matrix.models[i]+' model, '+pct(r.equity/r.total*100)+' actual equities"><b>'+E.meta.matrix.models[i]+'</b><small>'+(r.equity/r.total*100).toFixed(1)+'% equity'+'</small>'+stack(r.allocation,r.total,'mini-stack')+'</button>').join('');
     $('model-options').addEventListener('click',e=>{const button=e.target.closest('button[data-model]');if(!button)return;if(dirty&&!window.confirm('Discard unapplied allocation edits?'))return;select(Number(button.dataset.model));});
   }
   function setError(text){$('form-error').textContent=text;$('form-error').hidden=!text;}
-  function assetLabel(t){return E.stocks[t]?.name||E.funds[t]?.name||'Cash';}
+  function assetLabel(t){return E.stocks[t]?.identityStatus?'Archived stock identifier':E.stocks[t]?.name||E.funds[t]?.name||'Cash';}
   function rowHTML(t,v){return '<div class="editor-row'+(v===0?' inactive':'')+'"><label for="amount-'+esc(t)+'" title="'+esc(assetLabel(t))+'">'+esc(t)+'<small>'+esc(E.stocks[t]?'Stock · '+E.stocks[t].region:E.classes[t])+'</small></label><input type="number" inputmode="decimal" id="amount-'+esc(t)+'" data-ticker="'+esc(t)+'" min="0" max="1000000000" step="0.01" value="'+v.toFixed(2)+'" aria-label="'+esc(t)+' amount in dollars"></div>'; }
-  function refreshAdd(){const present=new Set([...$('editor-rows').querySelectorAll('input')].map(x=>x.dataset.ticker)); const options=(label,arr)=>arr.length?'<optgroup label="'+label+'">'+arr.map(t=>'<option value="'+esc(t)+'">'+esc(t+' · '+assetLabel(t))+'</option>').join('')+'</optgroup>':'';const available=E.tickers.filter(t=>!present.has(t));$('new-asset').innerHTML='<option value="">Select a holding…</option>'+options('ETFs',available.filter(t=>E.funds[t]))+options('Direct stocks',available.filter(t=>E.stocks[t]))+options('Cash',available.filter(t=>t==='CASH'));$('add-asset').disabled=!available.length;}
+  function refreshAdd(){
+    const present=new Set([...$('editor-rows').querySelectorAll('input')].map(x=>x.dataset.ticker));
+    const query=($('asset-search').value||'').trim().toLowerCase(),type=$('asset-type').value||'',region=$('asset-region').value||'';
+    const prior=$('new-asset').value;
+    const available=E.tickers.filter(t=>!present.has(t)&&(!region||region===E.classes[t])&&(!type||type===(E.funds[t]?'etf':E.stocks[t]?'stock':'cash'))&&(!query||t.toLowerCase().includes(query)||assetLabel(t).toLowerCase().includes(query)||E.funds[t]?.strategy?.toLowerCase().includes(query)))
+       .sort((a,b)=>Number(b.toLowerCase()===query)-Number(a.toLowerCase()===query)||Number(b.toLowerCase().startsWith(query))-Number(a.toLowerCase().startsWith(query))||a.localeCompare(b));
+    // Keep ETF choices visible initially, bound the rendered list, and rank exact ticker matches first.
+    const exact=available.filter(t=>t.toLowerCase()===query),remaining=available.filter(t=>!exact.includes(t));
+    const shown=query||type||region?available.slice(0,80):[...remaining.filter(t=>E.funds[t]),...remaining.filter(t=>!E.funds[t]).slice(0,38)].slice(0,80);
+    const option=(label,arr)=>arr.length?'<optgroup label="'+label+'">'+arr.map(t=>'<option value="'+esc(t)+'">'+esc(t+' · '+assetLabel(t))+'</option>').join('')+'</optgroup>':'';
+    $('new-asset').innerHTML='<option value="">Select a holding…</option>'+option('ETFs',shown.filter(t=>E.funds[t]))+option('Direct stocks',shown.filter(t=>E.stocks[t]))+option('Cash',shown.filter(t=>t==='CASH'));
+    if(shown.includes(prior))$('new-asset').value=prior;
+    else if(exact.length===1)$('new-asset').value=exact[0];
+    $('asset-matches').textContent=available.length.toLocaleString()+' matching · '+shown.length+' shown'+(shown.length<available.length?' · refine search':'');
+    $('add-asset').disabled=!shown.length;
+  }
   function buildEditor(values){
     $('editor-rows').innerHTML=E.tickers.filter(t=>(values[t]||0)>0).map(t=>rowHTML(t,values[t])).join('');refreshAdd();
     $('capital').value=result.total.toFixed(2);
@@ -62,21 +77,39 @@
     $('result-title').textContent=selected===-1?'Custom portfolio':'Invesco '+E.meta.matrix.models[selected]+(modified?' · edited':'');
     $('result-sub').textContent=r.active.filter(t=>E.funds[t]).length+' ETFs · '+r.active.filter(t=>E.stocks[t]).length+' stocks · Holdings '+(r.dates.length?r.dates[0]+' to '+r.dates.at(-1):'not applicable')+' · USD';
     $('metrics').innerHTML=metric('Total capital',dollars(r.total),'Hypothetical allocation')+metric('Identified equity',pct(p(r.namedTotal)),r.ranked.length.toLocaleString()+' returned identifiers')+metric('Top 10 identified equities',pct(p(r.top10)),'Share of total capital');
-    $('allocation').innerHTML=stack(r.allocation,r.total,'stackbar')+'<div class="allocation-grid">'+E.groups.map(g=>'<div class="allocation-item"><span><i class="swatch '+groupClass[g]+'"></i>'+esc(g)+'</span><strong>'+pct(p(r.allocation[g]))+'</strong></div>').join('')+'</div>';
+    $('allocation').innerHTML=stack(r.allocation,r.total,'stackbar')+'<div class="allocation-grid">'+E.groups.filter(g=>r.allocation[g]!==0||!['Global Equity','Unclassified Equity'].includes(g)).map(g=>'<div class="allocation-item"><span><i class="swatch '+groupClass[g]+'"></i>'+esc(g)+'</span><strong>'+pct(p(r.allocation[g]))+'</strong></div>').join('')+'</div>';
     const b=baseline[selected],delta=(a,z)=>{const d=a-z;return (d>0?'+':'')+d.toFixed(2)+' pp'};
     $('comparison').hidden=!modified||selected===-1;
     $('comparison').innerHTML=selected===-1?'':'<strong>Change from published mix</strong><span>Equity '+delta(p(r.equity),b.equity/b.total*100)+'</span><span>Top 10 '+delta(p(r.top10),b.top10/b.total*100)+'</span><span>Technology '+delta(p(r.sector.technology||0),(b.sector.technology||0)/b.total*100)+'</span>';
+    renderReference();
     const rows=r.ranked.slice(0,10);const max=rows.length?p(rows[0][1]):1;
     $('companies').innerHTML=rows.length?'<table class="company-table"><thead><tr><th>Identifier</th><th>Relative exposure</th><th>Exposure</th><th>% capital</th></tr></thead><tbody>'+rows.map(([t,v])=>'<tr><td>'+esc(t)+'</td><td>'+bar(p(v),max)+'</td><td>'+dollars(v)+'</td><td>'+pct(p(v))+'</td></tr>').join('')+'</tbody></table><p class="chart-note">Identified equity '+dollars(r.namedTotal)+' of '+dollars(r.equity)+' allocated to equity. Remaining equity sleeve '+dollars(r.equity-r.namedTotal)+' includes non-stock, incomplete and unreturned holdings; identifiers are not a verified count of companies.</p>':empty('No identified equity holdings in this portfolio.');
+    renderIssuer();
     $('sectors').innerHTML=bars(r.sector,r.total,nice,8)+(Object.keys(r.sector).length?'<p class="chart-note">Classified '+pct(p(E.sum(r.sector)))+' of total capital. Direct stock sectors and other unclassified equity are not inferred.</p>':'');
-    $('countries').innerHTML=bars(r.country,r.total,countryName,8)+(Object.keys(r.country).length?'<p class="chart-note">Attributed '+pct(p(E.sum(r.country)))+' of total capital. Issuer country, not revenue geography; stock country from archived identities.</p>':'');
+    $('countries').innerHTML=bars(r.country,r.total,countryName,8)+(Object.keys(r.country).length?'<p class="chart-note">Attributed '+pct(p(E.sum(r.country)))+' of total capital. Issuer country, not revenue geography. New direct stock identifiers are unclassified until verified.</p>':'');
     $('bonds').innerHTML=bars(r.bonds,r.total,nice,6)+(Object.keys(r.bonds).length?'<p class="chart-note">Reported gross values can exceed allocated bond capital; no normalization.'+(r.duration!==null?' Weighted reported duration: '+r.duration.toFixed(2)+' years on '+dollars(r.durationCapital)+' of allocated funds.':'')+'</p><details class="sub-details"><summary>Bond issuer countries</summary>'+bars(r.bondCountry,r.total,countryName,6)+'</details>':'');
-    if(r.risk){const c=p(r.risk.capital);$('risk').innerHTML='<div class="risk-number">'+pct(r.risk.vol)+'</div><p class="risk-caption">Annualized historical volatility, measured subset</p><div class="risk-cover"><span>Capital covered</span><strong>'+pct(c)+'</strong></div>'+bar(c)+'<p class="chart-note">'+r.risk.weeks+' weekly observations, covariance-weighted within the measured subset only. Excluded: '+esc(r.risk.excluded.join(', ')||'none')+'. Not full-portfolio risk or a forecast.</p>';}
+    if(r.risk){const c=p(r.risk.capital);$('risk').innerHTML='<div class="risk-number">'+pct(r.risk.vol)+'</div><p class="risk-caption">Annualized historical volatility, measured subset</p><div class="risk-cover"><span>Capital covered</span><strong>'+pct(c)+'</strong></div>'+bar(c)+'<p class="chart-note">'+r.risk.weeks+' weekly observations · '+esc(r.risk.snapshot)+(r.risk.asOf?' · through '+esc(r.risk.asOf):'')+'. Covariance-weighted within the measured subset only. Excluded: '+esc(r.risk.excluded.join(', ')||'none')+'. Not full-portfolio risk or a forecast.</p>';}
     else $('risk').innerHTML=empty('No supported historical covariance subset for this mix.');
     const overlaps=r.overlap.slice(0,5);
-    $('overlap').innerHTML=overlaps.length?overlaps.map(x=>'<div class="bar-row"><span class="bar-label">'+esc(x.pair.join(' / '))+'</span>'+bar(x.by_weight)+'<span class="bar-value">'+pct(x.by_weight)+'</span></div>').join('')+'<p class="chart-note">Weight overlap within each ETF pair is an archived property, not additive; changing dollar amounts affects the combined equity exposure above.</p>':empty('No supported pairwise equity overlap for the selected funds.');
+    $('overlap').innerHTML=overlaps.length?overlaps.map(x=>'<div class="bar-row"><span class="bar-label">'+esc(x.pair.join(' / '))+'<small class="overlap-method">'+esc(x.method)+'</small></span>'+bar(x.by_weight)+'<span class="bar-value">'+pct(x.by_weight)+'</span></div>').join('')+'<p class="chart-note">Original benchmark overlap is retained; other pairs use the sum of shared minimum returned weights, a lower bound on the reported long-equity overlap. Mixed dates and missing holdings limit comparisons. Pairwise overlap is not additive.</p>':empty('No supported pairwise equity overlap for the selected funds.');
     renderSec(r);
-    $('coverage').innerHTML='<div class="table-scroll"><table class="coverage-table"><thead><tr><th>Fund</th><th>As of</th><th>Rows / reported</th><th>Source</th><th>Note</th></tr></thead><tbody>'+r.coverage.map(d=>'<tr><td>'+esc(d.ticker)+'</td><td>'+esc(d.date||'Unknown')+'</td><td>'+fnum(d.rows)+' / '+fnum(d.reported)+'</td><td>'+sourceLabel(d.source,d.sourceType||'Source filing')+'</td><td>'+esc(d.nested?'Nested holdings not expanded':d.category==='direct_stock'?'Direct stock; sector not assigned':d.category==='equity'?'Returned rows only':d.category==='bond'?'Gross bond breakdown':'Separate derivative view')+'</td></tr>').join('')+'</tbody></table></div><p class="chart-note">Holdings snapshots are not aligned to the model date. Source names and snapshot dates are listed here; source URLs are preserved in the exported research data. No SEC or other live data connection.</p>';
+    $('coverage').innerHTML='<div class="table-scroll"><table class="coverage-table"><thead><tr><th>Holding</th><th>As of</th><th>Rows / reported</th><th>Named % allocation</th><th>Source</th><th>Note</th></tr></thead><tbody>'+r.coverage.map(d=>'<tr><td>'+esc(d.ticker)+'</td><td>'+esc(d.date||'Unknown')+'</td><td>'+fnum(d.rows)+' / '+fnum(d.reported)+'</td><td>'+(d.category==='equity'||d.category==='direct_stock'?pct(100*d.named/d.allocation):'—')+'</td><td>'+sourceLabel(d.source,d.sourceType||'Source filing')+'</td><td>'+esc(d.nested?'Nested holdings not expanded':d.category==='direct_stock'?d.identityStatus:d.children?.length?'Known ETF holdings traced using archived child data':d.category==='equity'?'Returned rows only'+(d.strategy?.includes('overlay not measured')?'; overlay not measured':''):d.category==='bond'?'Gross bond breakdown':'Separate derivative view')+'</td></tr>').join('')+'</tbody></table></div><p class="chart-note">Holdings and identity snapshots may differ from model date. Source URLs are preserved in the exported JSON. No live connection.</p>'+
+      (r.nestedUsed.length?'<p class="chart-note">Nested ETF snapshots: '+r.nestedUsed.map(d=>esc(d.parent+' ('+d.parentDate+') → '+d.child+' ('+d.childDate+')')).join('; ')+'. No normalization or inferred missing holdings.</p>':'')+
+      (r.unmeasuredOverlays.length?'<p class="chart-note">Overlay exposure not measured for '+esc(r.unmeasuredOverlays.join(', '))+'. Capital classification is by the equity strategy and is not a full economic breakdown.</p>':'');
+
+  }
+  function renderReference(){
+    $('clear-reference').hidden=!reference;$('custom-comparison').hidden=!reference;
+    if(!reference){$('custom-comparison').innerHTML='';return;}
+    const r=result,b=reference,delta=(x,y)=>{const d=x/r.total*100-y/b.total*100;return (d>0?'+':'')+d.toFixed(2)+' pp';};
+    $('custom-comparison').innerHTML='<strong>Compared with saved reference</strong><span>Equity '+delta(r.equity,b.equity)+'</span><span>Top 10 '+delta(r.top10,b.top10)+'</span><span>Technology '+delta(r.sector.technology||0,b.sector.technology||0)+'</span><span>Identified equity '+delta(r.namedTotal,b.namedTotal)+'</span>';
+  }
+  function renderIssuer(){
+    const raw=($('issuer-search').value||'').trim().toUpperCase();if(!raw){$('issuer-breakdown').innerHTML='';return;}
+    const t=E.canon(raw),pieces=result.contributions[t];
+    if(!pieces){$('issuer-breakdown').innerHTML=empty('No identified exposure to '+raw+' in this snapshot. This does not prove zero exposure.');return;}
+    const vals=E.sorted(pieces),total=E.sum(pieces),max=vals[0][1];
+    $('issuer-breakdown').innerHTML='<strong>'+esc(t)+' · '+dollars(total)+' · '+pct(total/result.total*100)+' of capital</strong>'+vals.map(([via,v])=>'<div class="bar-row"><span class="bar-label">'+esc(via)+'</span>'+bar(v,max)+'<span class="bar-value">'+dollars(v)+'</span></div>').join('')+'<p class="chart-note">Identified direct and ETF contributions; missing or unresolved holdings are excluded. Nested child exposure is attributed to the parent ETF.</p>';
   }
   function renderSec(r){
     const a=E.meta.sec.apple;let s='';
@@ -90,6 +123,25 @@
     $('sec-evidence').innerHTML=s||empty('No allocation to the archived SEC examples (GTO or identified Apple holdings). No SEC data has been inferred for the current mix.');
     $('derivatives').innerHTML=r.derivatives.length?'<div class="derivative-box"><h4>Other derivative reporting</h4>'+r.derivatives.map(d=>'<div class="sec-metrics">'+secMetric(d.ticker+' long, swaps/futures',d.long===null?'Not available':dollars(d.long))+secMetric(d.ticker+' short, swaps/futures',d.short===null?'Not available':dollars(d.short))+'</div>').join('')+'<p class="chart-note">TickerInside reported percentages scaled by allocation, not currency-resolved contract notionals. Kept separate from the custom SEC GTO futures measure; no combined total. The QQQM and WTMF direct SEC checks encountered cooldown and were not available.</p></div>':'';
   }
+  $('asset-region').innerHTML='<option value="">All classifications</option>'+E.groups.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');
+  $('catalog-count').textContent=E.tickers.length.toLocaleString()+' assets';
+  $('catalog-summary').textContent=Object.keys(E.funds).length+' ETFs · '+Object.keys(E.stocks).length.toLocaleString()+' stock identifiers · cash';
+  $('asset-search').addEventListener('input',refreshAdd);$('asset-type').addEventListener('change',refreshAdd);$('asset-region').addEventListener('change',refreshAdd);
+  $('issuer-find').addEventListener('click',renderIssuer);
+  $('issuer-search').addEventListener('input',renderIssuer);
+  $('save-reference').addEventListener('click',()=>{reference=E.compute(applied);renderReference();});
+  $('clear-reference').addEventListener('click',()=>{reference=null;renderReference();});
+  function download(name,text,type){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500);}
+  $('csv-template').addEventListener('click',()=>download('btt-portfolio-template.csv','ticker,amount\nVOO,5000\nAAPL,2000\nBND,3000\n','text/csv'));
+  $('csv-file').addEventListener('change',async()=>{
+    const file=$('csv-file').files?.[0];if(!file)return;
+    try{
+      if(file.size>250000)throw Error('CSV must be under 250 KB.');
+      const values=E.parseCSV(await file.text());
+      if(!window.confirm('Replace your saved custom portfolio with this CSV?'))return;
+      customSaved={...values};select(-1);apply(values);
+    }catch(err){setError(err.message);}finally{$('csv-file').value='';}
+  });
   $('editor-toggle').addEventListener('click',()=>{const open=$('editor-toggle').getAttribute('aria-expanded')!=='true';$('editor-toggle').setAttribute('aria-expanded',String(open));$('editor-toggle').textContent=open?'Hide amounts':'Edit amounts';$('editor-content').classList.toggle('mobile-open',open);});
   $('editor-rows').addEventListener('input',e=>{
     if(!e.target.matches('input'))return;dirty=true;$('pending').hidden=false;
@@ -106,7 +158,7 @@
     try{
       const v=readEditor(), total=E.validate(v), raw=$('capital').value;if(!/^\d+(\.\d{1,2})?$/.test(raw))throw Error('Enter a valid capital amount.');
       const capital=Number(raw);if(capital<0.01||capital>1e9)throw Error('Capital must be $0.01–$1 billion.');
-      const cents=Math.round(capital*100),parts=E.tickers.map(t=>[t,(v[t]||0)/total*cents]),next=Object.fromEntries(parts.map(([t,c])=>[t,Math.floor(c)]));
+      const cents=Math.round(capital*100),parts=E.tickers.filter(t=>(v[t]||0)>0).map(t=>[t,v[t]/total*cents]),next=Object.fromEntries(parts.map(([t,c])=>[t,Math.floor(c)]));
       let left=cents-E.sum(next);
       for(const [t] of parts.slice().sort((a,b)=>(b[1]%1)-(a[1]%1)))if(left>0){next[t]++;left--;}
       if(left!==0)throw Error('Could not round allocation.');
@@ -115,7 +167,7 @@
   });
   $('export').addEventListener('click',()=>{
     const {coverage,...r}=result;
-    const exportData={model:selected===-1?'Custom portfolio':E.meta.matrix.models[selected],customized:isCustom(),modelDate:E.meta.matrix.as_of,allocationUSD:applied,sourceData:'Archived TickerInside snapshots, Invesco allocation matrix, synthetic stock identity capture, selected SEC MCP evidence',researchUse:'Hypothetical; mixed dates; coverage limited; no live queries',...r,coverage:coverage.map(({ticker,date,reported,rows,source,providerSource,category,allocation,nested})=>({ticker,date,reported,rows,source,providerSource,category,allocation,nested}))};
+    const exportData={model:selected===-1?'Custom portfolio':E.meta.matrix.models[selected],customized:isCustom(),modelDate:selected===-1?null:E.meta.matrix.as_of,catalogVersion:E.catalog.version||'0.26',allocationUSD:applied,sourceData:'Archived TickerInside snapshots, Invesco allocation matrix, synthetic stock identities and archived equity constituent identifiers, selected SEC MCP evidence',researchUse:'Hypothetical; mixed dates; coverage limited; no live queries',...r,coverage:coverage.map(({ticker,date,reported,rows,source,providerSource,sourceType,category,allocation,nested,named,identityStatus})=>({ticker,date,reported,rows,source,providerSource,sourceType,category,allocation,nested,named,identityStatus}))};
     const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(exportData,null,2)],{type:'application/json'}));link.download=selected===-1?'btt-custom-portfolio.json':'btt-invesco-'+E.meta.matrix.models[selected].replace('/','-')+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500);
   });
   buildModels();buildEditor(applied);render();
